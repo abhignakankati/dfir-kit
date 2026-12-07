@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+Case_*/
+*.raw
+*.dmp
+*.mem
+*.vdi
+*.vmdk
+*.iso
+tools/*.exe
+tools/**/*.exe
