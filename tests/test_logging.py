@@ -88,3 +88,42 @@ def test_pipeline_runs_detection_timeline_and_report(tmp_path, monkeypatch):
     html = (tmp_path / "Case_PIPE2" / "report" / "report.html").read_text(encoding="utf-8")
     assert "Overall Severity: Critical" in html
     assert verify_manifest(case_dir) == []    
+
+def test_pipeline_runs_persistence_and_memory_yara(tmp_path, monkeypatch):
+    # Verify persistence detection and memory YARA scan integrate cleanly into pipeline.
+    case_dir = collect.create_case("PIPE3", base=str(tmp_path))
+    collect.setup_logger(case_dir)
+    (tmp_path / "Case_PIPE3" / "memory" / "memory.raw").write_bytes(b"dummy")
+    rules = tmp_path / "dummy.yar"
+    rules.write_text("rule Dummy { condition: false }", encoding="utf-8")
+
+    monkeypatch.setattr(collect, "check_environment", lambda _dir: None)
+
+    def fake_yara(rules_file, target, out_json):
+        open(out_json, "w", encoding="utf-8").write("[]")
+        return []
+
+    def fake_persistence(cdir):
+        finding = [{
+            "id": "PERS-0001", "source": "registry", "timestamp": "",
+            "severity": "High", "title": "Suspicious Run key",
+            "description": "TestUpdater", "artifact_path": "HKCU\\Run",
+        }]
+        open(f"{cdir}/findings/persistence.json", "w", encoding="utf-8").write(json.dumps(finding))
+        return finding
+
+    def fake_load(module_name, func_name):
+        if module_name == "modules.yara_scan":
+            return fake_yara
+        if module_name == "modules.persistence":
+            return fake_persistence
+        return None
+
+    monkeypatch.setattr(collect, "_load_step", fake_load)
+    cfg = {"winpmem": "missing.exe", "kape": "missing.exe", "yara_rules": str(rules), "tool_version": "v0.5-dev"}
+    collect.run_pipeline(case_dir, cfg)
+
+    assert (tmp_path / "Case_PIPE3" / "findings" / "yara_memory.json").exists()
+    html = (tmp_path / "Case_PIPE3" / "report" / "report.html").read_text(encoding="utf-8")
+    assert "Suspicious Run key" in html
+    assert collect.parse_args(["--case-id", "CLI01"]).case_id == "CLI01"
