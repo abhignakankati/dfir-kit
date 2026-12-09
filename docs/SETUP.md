@@ -1,48 +1,50 @@
-# Setup Guide
+# Setup guide
 
-## 1. Prerequisites
-* **Git** (with Git Bash)
-* **Python 3.11 or 3.12** *(Recommended — `yara-python` provides prebuilt Windows wheels for 3.11–3.13. On Python 3.14+, `pip` compiles from source and requires Microsoft Visual C++ Build Tools.)*
-* **VirtualBox** (for running the isolated Windows test VM)
-
-## 2. Python Environment
-Inside `dfir-kit`:
+## 1. Software (both laptops)
+Git (Git Bash), Python 3.11+ (tick "Add Python to PATH"), VS Code, VirtualBox.
 
 ```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git clone https://github.com/<leader-username>/dfir-kit.git
+cd dfir-kit
 python -m venv .venv
 source .venv/Scripts/activate      # Git Bash on Windows
 pip install -r requirements.txt
 ```
 
-If `yara-python` fails to build on Python 3.14 without C++ Build Tools:
-* **Option A (Recommended):** Install Python 3.12 and recreate `.venv` with `py -3.12 -m venv .venv`.
-* **Option B:** Install Microsoft C++ Build Tools (*Desktop development with C++* workload) and re-run `pip install yara-python`.
+## 2. yara-python will not install?
+Install **Microsoft C++ Build Tools**, or use a prebuilt wheel that matches your Python version:
+`pip install --only-binary :all: yara-python`.
+> Person 2: write here the method that actually worked for you (Python version, command, date).
 
-Verify setup by running the test suite:
+## 3. Test VM (Person 2)
+1. Windows 10/11 evaluation ISO, VirtualBox VM: 4 GB RAM, 2 CPUs, 50 GB disk, local account.
+2. Inside the VM only: turn off real-time protection or exclude `C:\TestLab`.
+3. Enable process auditing (as Administrator): `auditpol /set /subcategory:"Process Creation" /success:enable`
+4. Set network to Host-only or disabled, then take snapshot **clean-base**.
+
+## 3b. Running the tests
 ```bash
-python -m pytest -v
+pytest
 ```
 
-## 3. External Tools (`tools/` — Gitignored)
-`.exe` binaries are intentionally excluded by `.gitignore`. Download and place them manually:
-* **WinPmem** → `tools/winpmem/winpmem.exe` (from Velocidex/WinPmem releases)
-* **KAPE** → `tools/kape/kape.exe` along with its `Targets/` folder (from Kroll)
-* **YARA rules** → `yara_rules/` (keep `eicar.yar` plus tested rule sets)
+## 4. Running the kit
+- Mode A (Windows, live): double-click `RUN_ME.bat`, or `python collect.py` from an Administrator prompt.
+- Mode B (powered-off PC): boot the Ventoy USB into the Linux live ISO, then `sudo bash linux_collect.sh`.
 
-## 4. Windows Test VM (Isolated Lab)
-* Windows 10/11 VM (4 GB RAM, 2 CPUs, 50 GB disk), local account.
-* Enable Process Creation auditing (`Event ID 4688`) as Administrator:
-  ```cmd
-  auditpol /set /subcategory:"Process Creation" /success:enable
-  ```
-* Add a VM-only Defender exclusion on `C:\TestLab` (for harmless EICAR tests), take a **`clean-base`** snapshot, and set VM networking to **Host-only / Disabled** before testing attacks.
-
-## 5. Offline Python Wheels (For USB / Mode B)
-On a machine with internet matching the target OS & Python version:
+## 5. Mode B offline Python packages
+On a computer with internet (same OS and Python version as the live system):
 ```bash
 pip download -r requirements.txt -d wheels
 ```
-Copy `wheels/` to the USB and install offline with:
+Copy `wheels/` to the USB. In the live system:
 ```bash
 pip install --no-index --find-links wheels -r requirements.txt
 ```
+
+## 6. Verify evidence integrity
+```bash
+python -c "from modules.hashing import verify_manifest; print(verify_manifest('Case_TEST1') or 'ALL FILES INTACT')"
+```
+An empty list means nothing changed; otherwise the changed files are listed.
