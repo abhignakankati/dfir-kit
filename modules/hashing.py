@@ -1,5 +1,6 @@
 import hashlib
 import os
+import sys
 
 
 def sha256_file(path, chunk=1024 * 1024):
@@ -44,3 +45,28 @@ def verify_manifest(case_dir, name="manifest.sha256"):
             if not os.path.exists(target) or sha256_file(target) != digest:
                 bad.append(rel)
     return bad  # empty list means everything is intact
+
+
+def main(argv=None):
+    # Verify a Case_<ID> manifest from the command line and exit 0 if intact, 1 if tampered.
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) != 1:
+        print("Usage: python -m modules.hashing <Case_ID_folder>")
+        return 2
+    case_dir = args[0]
+    try:
+        bad = verify_manifest(case_dir)
+    except FileNotFoundError:
+        print(f"[ERROR] manifest.sha256 not found in {case_dir}")
+        return 1
+    if bad:
+        print(f"[TAMPERED] {len(bad)} file(s) modified or missing:")
+        for rel in bad:
+            print(f"  - {rel}")
+        return 1
+    print(f"[OK] All evidence files in {case_dir} verified intact.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
