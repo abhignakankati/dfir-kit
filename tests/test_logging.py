@@ -46,3 +46,45 @@ def test_pipeline_handles_phase_error_and_hashes(tmp_path, monkeypatch):
     assert statuses["phase_2_memory"] == "skipped"
     assert statuses["phase_3_volatile"] == "error"
     assert verify_manifest(case_dir) == []
+
+def test_pipeline_runs_detection_timeline_and_report(tmp_path, monkeypatch):
+    # Verify Phase 5 (YARA/EVTX) and Phase 6 (timeline, manifest, report) work together.
+    case_dir = collect.create_case("PIPE2", base=str(tmp_path))
+    collect.setup_logger(case_dir)
+    rules = tmp_path / "dummy.yar"
+    rules.write_text("rule Dummy { condition: false }", encoding="utf-8")
+
+    monkeypatch.setattr(collect, "check_environment", lambda _dir: None)
+
+    def fake_yara(rules_file, target, out_json):
+        finding = [{
+            "id": "YARA-0001", "source": "yara", "timestamp": "2026-12-09T10:00:00Z",
+            "severity": "High", "title": "Test hit", "description": "Dummy", "artifact_path": "artifacts/x",
+        }]
+        open(out_json, "w", encoding="utf-8").write(json.dumps(finding))
+        return finding
+
+    def fake_evtx(cdir):
+        finding = [{
+            "id": "EVTX-0001", "source": "evtx", "timestamp": "2026-12-09T09:00:00Z",
+            "severity": "Critical", "title": "Log cleared", "description": "1102", "artifact_path": "artifacts/Sec.evtx",
+        }]
+        open(f"{cdir}/findings/events.json", "w", encoding="utf-8").write(json.dumps(finding))
+        return finding
+
+    def fake_load(module_name, func_name):
+        if module_name == "modules.yara_scan":
+            return fake_yara
+        if module_name == "modules.evtx_parser":
+            return fake_evtx
+        return None
+
+    monkeypatch.setattr(collect, "_load_step", fake_load)
+    cfg = {"winpmem": "missing.exe", "kape": "missing.exe", "yara_rules": str(rules), "tool_version": "v0.4"}
+    collect.run_pipeline(case_dir, cfg)
+
+    timeline = json.loads((tmp_path / "Case_PIPE2" / "findings" / "timeline.json").read_text(encoding="utf-8"))
+    assert [x["id"] for x in timeline] == ["EVTX-0001", "YARA-0001"]
+    html = (tmp_path / "Case_PIPE2" / "report" / "report.html").read_text(encoding="utf-8")
+    assert "Overall Severity: Critical" in html
+    assert verify_manifest(case_dir) == []    
