@@ -45,3 +45,32 @@ def test_build_report_from_case_dir(tmp_path):
     assert "EICAR detected" in html
     assert "logs/collection.log" in html
     assert "<script>alert(1)</script>" not in html  # verify autoescape works
+
+from modules.report import build_recommended_actions
+
+
+def test_recommended_actions_tailored():
+    # Verify actions adapt to YARA, Event 1102, and Clean cases.
+    assert "No automated triage hits" in build_recommended_actions([])[0]
+    actions = build_recommended_actions([
+        {"source": "yara", "title": "EICAR", "description": ""},
+        {"source": "evtx", "title": "Audit log cleared", "description": "Event ID 1102"},
+    ])
+    joined = " ".join(actions)
+    assert "Quarantine" in joined
+    assert "1102" in joined
+
+
+def test_report_includes_custody_and_counts(tmp_path):
+    # Verify custody.json and severity breakdown pills appear in report.html.
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    (logs / "custody.json").write_text(
+        json.dumps([{"time": "2026-12-09T10:00:00Z", "step": "phase_1_identify", "tool": "os_detect", "status": "ok", "detail": "Admin"}]),
+        encoding="utf-8",
+    )
+    out = build_report(str(tmp_path), {"case_id": "CUST_01"})
+    html = open(out, encoding="utf-8").read()
+    assert "Chain of Custody Log (1)" in html
+    assert "phase_1_identify" in html
+    assert "Overall Severity: Clean" in html
