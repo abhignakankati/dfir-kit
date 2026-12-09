@@ -10,3 +10,7 @@ Case_*/
 *.iso
 tools/*.exe
 tools/**/*.exe
+build/
+dist/
+*.spec
+DFIR_USB/
