@@ -2,6 +2,7 @@ import argparse
 import importlib
 import logging
 import os
+import re
 import sys
 from datetime import datetime, timezone
 
@@ -25,9 +26,21 @@ CONFIG = {
 }
 
 
-def create_case(case_id, base=APP_DIR):
-    # Create the Case_<ID> directory and all required evidence subdirectories.
-    case_dir = os.path.join(base, "Case_" + case_id)
+def sanitize_case_id(case_id):
+    # Strip unsafe path characters so Case_<ID> stays strictly inside base.
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", case_id.strip()).strip("._-")
+
+
+def create_case(case_id, base=None):
+    # Create a unique Case_<ID> directory and all required evidence subdirectories.
+    safe_id = sanitize_case_id(case_id)
+    if not safe_id:
+        raise ValueError("Case ID must contain letters or digits.")
+    root = APP_DIR if base is None else base
+    case_dir = os.path.join(root, "Case_" + safe_id)
+    if os.path.exists(case_dir):
+        suffix = datetime.now().strftime("%Y%m%d_%H%M%S")
+        case_dir = os.path.join(root, f"Case_{safe_id}_{suffix}")
     for d in SUBDIRS:
         os.makedirs(os.path.join(case_dir, d), exist_ok=True)
     return case_dir
@@ -177,19 +190,28 @@ def parse_args(argv=None):
 def main(argv=None):
     # Prompt for a case ID (or read --case-id), initialize case folder, and run pipeline.
     args = parse_args(argv)
-    case_id = (args.case_id or input("Enter case ID: ")).strip()
-    if not case_id:
-        print("Case ID cannot be empty.")
+    raw_id = (args.case_id or input("Enter case ID: ")).strip()
+    try:
+        case_dir = create_case(raw_id)
+    except (ValueError, OSError) as exc:
+        print(f"ERROR: Could not create case folder: {exc}")
         sys.exit(1)
 
-    case_dir = create_case(case_id)
     setup_logger(case_dir)
-    logging.info("Case %s started at %s", case_id, datetime.now().isoformat())
+    logging.info("Case %s started at %s (case_dir=%s)", raw_id, datetime.now().isoformat(), case_dir)
 
     try:
         run_pipeline(case_dir, CONFIG)
     except PermissionError:
         log_step(case_dir, "phase_1_identify", "os_detect", "error", "Not Administrator")
+        sys.exit(1)
+    except KeyboardInterrupt:
+        logging.warning("Collection interrupted by operator.")
+        log_step(case_dir, "pipeline", "collect", "error", "Interrupted by operator")
+        sys.exit(130)
+    except Exception as exc:
+        logging.exception("Unexpected pipeline error: %s", exc)
+        log_step(case_dir, "pipeline", "collect", "error", str(exc))
         sys.exit(1)
 
 
