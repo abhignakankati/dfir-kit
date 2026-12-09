@@ -74,3 +74,35 @@ def test_report_includes_custody_and_counts(tmp_path):
     assert "Chain of Custody Log (1)" in html
     assert "phase_1_identify" in html
     assert "Overall Severity: Clean" in html
+
+def test_recommended_actions_bruteforce_user_and_persistence():
+    # Verify brute-force (4625), new user (4720), and persistence findings trigger specific actions.
+    actions = build_recommended_actions([
+        {"source": "evtx", "title": "Possible brute-force attack", "description": "Event ID 4625"},
+        {"source": "evtx", "title": "User account created", "description": "Event ID 4720"},
+        {"source": "registry", "title": "Run key persistence", "description": "TestUpdater"},
+    ])
+    joined = " ".join(actions)
+    assert "4625" in joined or "brute-force" in joined.lower()
+    assert "4720" in joined or "account" in joined.lower()
+    assert "Run keys" in joined
+
+
+def test_build_report_explicit_arguments(tmp_path):
+    # Verify Stage D2 5-argument call style renders explicit findings, timeline, and manifest lines.
+    findings = [{
+        "id": "EVTX-0009", "source": "evtx", "timestamp": "2026-12-09T11:00:00Z",
+        "severity": "Medium", "title": "Failed logon", "description": "4625", "artifact_path": "artifacts/Sec.evtx",
+    }]
+    manifest_lines = ["0123456789abcdef logs/collection.log"]
+    out = build_report(
+        str(tmp_path),
+        {"case_id": "EXPLICIT_01", "tool_version": "v0.5"},
+        findings=findings,
+        timeline=findings,
+        manifest_lines=manifest_lines,
+    )
+    html = open(out, encoding="utf-8").read()
+    assert "EXPLICIT_01" in html
+    assert "Overall Severity: Medium" in html
+    assert "0123456789abcdef" in html    
