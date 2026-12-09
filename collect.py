@@ -1,3 +1,4 @@
+import argparse
 import importlib
 import logging
 import os
@@ -10,17 +11,21 @@ from modules.os_detect import check_environment
 from modules.report import build_report
 from modules.timeline import build_timeline
 
+APP_DIR = os.path.dirname(
+    os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__)
+)
+
 SUBDIRS = ["memory", "artifacts", "volatile", "findings", "report", "logs"]
 
 CONFIG = {
-    "winpmem": os.path.join("tools", "winpmem", "winpmem.exe"),
-    "kape": os.path.join("tools", "kape", "kape.exe"),
-    "yara_rules": os.path.join("yara_rules", "eicar.yar"),
-    "tool_version": "v0.4",
+    "winpmem": os.path.join(APP_DIR, "tools", "winpmem", "winpmem.exe"),
+    "kape": os.path.join(APP_DIR, "tools", "kape", "kape.exe"),
+    "yara_rules": os.path.join(APP_DIR, "yara_rules", "eicar.yar"),
+    "tool_version": "v0.5-dev",
 }
 
 
-def create_case(case_id, base="."):
+def create_case(case_id, base=APP_DIR):
     # Create the Case_<ID> directory and all required evidence subdirectories.
     case_dir = os.path.join(base, "Case_" + case_id)
     for d in SUBDIRS:
@@ -88,7 +93,7 @@ def _run_case_phase(case_dir, step, tool, module_name, func_name):
 
 
 def run_phase_yara(case_dir, cfg):
-    # Run YARA scan over collected artifacts if yara_scan and rules file exist.
+    # Run YARA scan over artifacts first, then memory dumps if present.
     fn = _load_step("modules.yara_scan", "scan_folder")
     rules_file = cfg.get("yara_rules", "")
     if fn is None:
@@ -99,9 +104,28 @@ def run_phase_yara(case_dir, cfg):
         logging.warning("YARA rules missing at %s; skipping YARA.", rules_file)
         log_step(case_dir, "phase_5_yara", "yara_scan", "skipped", f"missing {rules_file}")
         return False
-    target = os.path.join(case_dir, "artifacts")
-    out_json = os.path.join(case_dir, "findings", "yara.json")
-    return _run_step(case_dir, "phase_5_yara", "yara_scan", fn, rules_file, target, out_json)
+
+    ok = _run_step(
+        case_dir,
+        "phase_5_yara",
+        "yara_scan",
+        fn,
+        rules_file,
+        os.path.join(case_dir, "artifacts"),
+        os.path.join(case_dir, "findings", "yara.json"),
+    )
+    mem_dir = os.path.join(case_dir, "memory")
+    if os.path.isdir(mem_dir) and os.listdir(mem_dir):
+        _run_step(
+            case_dir,
+            "phase_5_yara_memory",
+            "yara_scan",
+            fn,
+            rules_file,
+            mem_dir,
+            os.path.join(case_dir, "findings", "yara_memory.json"),
+        )
+    return ok
 
 
 def run_pipeline(case_dir, cfg):
@@ -119,9 +143,10 @@ def run_pipeline(case_dir, cfg):
     logging.info("[4/6] Collecting disk artifacts (KAPE)...")
     _run_tool_phase(case_dir, "phase_4_artifacts", "kape", "modules.artifacts", "collect_kape", cfg["kape"])
 
-    logging.info("[5/6] Running detection (YARA, EVTX)...")
+    logging.info("[5/6] Running detection (YARA, EVTX, Persistence)...")
     run_phase_yara(case_dir, cfg)
     _run_case_phase(case_dir, "phase_5_evtx", "evtx_parser", "modules.evtx_parser", "scan_event_logs")
+    _run_case_phase(case_dir, "phase_5_persistence", "persistence", "modules.persistence", "scan_persistence")
 
     logging.info("[6/6] Building timeline, hashing evidence, and generating HTML report...")
     _run_step(case_dir, "phase_6_timeline", "timeline", build_timeline, case_dir)
@@ -133,7 +158,7 @@ def run_pipeline(case_dir, cfg):
     case_info = {
         "case_id": case_id,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "tool_version": cfg.get("tool_version", "v0.4"),
+        "tool_version": cfg.get("tool_version", "v0.5-dev"),
     }
     try:
         report_path = build_report(case_dir, case_info)
@@ -142,9 +167,17 @@ def run_pipeline(case_dir, cfg):
         print(f"\nCase hashed ({count} file(s)), but report generation failed: {exc}")
 
 
-def main():
-    # Prompt for a case ID, initialize the case folder, and run the pipeline.
-    case_id = input("Enter case ID: ").strip()
+def parse_args(argv=None):
+    # Parse optional CLI arguments such as --case-id.
+    parser = argparse.ArgumentParser(description="Portable DFIR Kit Live Collector (Mode A)")
+    parser.add_argument("--case-id", help="Case identifier (prompted if omitted)")
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    # Prompt for a case ID (or read --case-id), initialize case folder, and run pipeline.
+    args = parse_args(argv)
+    case_id = (args.case_id or input("Enter case ID: ")).strip()
     if not case_id:
         print("Case ID cannot be empty.")
         sys.exit(1)
