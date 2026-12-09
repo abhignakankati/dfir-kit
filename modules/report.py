@@ -1,4 +1,3 @@
-import glob
 import json
 import logging
 import os
@@ -8,7 +7,8 @@ from datetime import datetime, timezone
 
 from jinja2 import Environment, FileSystemLoader
 
-SEVERITY_RANK = {"critical": 4, "high": 3, "medium": 2, "low": 1}
+from modules.findings import load_findings, score_severity, sort_by_severity
+
 DEFAULT_TEMPLATE_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "templates"
 )
@@ -16,32 +16,7 @@ DEFAULT_TEMPLATE_DIR = os.path.join(
 
 def compute_overall_severity(findings):
     # Return the highest severity across findings, or Clean if none exist.
-    best_score = 0
-    best_label = "Clean"
-    for item in findings:
-        sev = str(item.get("severity", "")).strip()
-        score = SEVERITY_RANK.get(sev.lower(), 0)
-        if score > best_score:
-            best_score = score
-            best_label = sev.capitalize()
-    return best_label
-
-
-def _load_findings(case_dir):
-    # Load and merge all findings/*.json files except timeline.json.
-    items = []
-    pattern = os.path.join(case_dir, "findings", "*.json")
-    for path in sorted(glob.glob(pattern)):
-        if os.path.basename(path) == "timeline.json":
-            continue
-        try:
-            with open(path, encoding="utf-8") as f:
-                data = json.load(f)
-            if isinstance(data, list):
-                items.extend(data)
-        except (OSError, json.JSONDecodeError) as exc:
-            logging.warning("Skipping unreadable findings file %s: %s", path, exc)
-    return items
+    return score_severity(findings)
 
 
 def _load_timeline(case_dir, findings):
@@ -83,7 +58,8 @@ def build_report(
     template_dir=None,
 ):
     # Render report/report.html from Jinja2 template, findings, timeline, and manifest.
-    findings = _load_findings(case_dir) if findings is None else findings
+    findings = load_findings(case_dir) if findings is None else findings
+    findings = sort_by_severity(findings)
     timeline = _load_timeline(case_dir, findings) if timeline is None else timeline
     manifest_lines = _load_manifest(case_dir) if manifest_lines is None else manifest_lines
 
@@ -93,7 +69,7 @@ def build_report(
     info.setdefault("hostname", socket.gethostname())
     info.setdefault("os_version", platform.platform())
     info.setdefault("tool_version", "v0.1")
-    info.setdefault("overall_severity", compute_overall_severity(findings))
+    info.setdefault("overall_severity", score_severity(findings))
 
     tpl_dir = template_dir or DEFAULT_TEMPLATE_DIR
     env = Environment(loader=FileSystemLoader(tpl_dir), autoescape=True)
