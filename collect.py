@@ -2,11 +2,13 @@ import importlib
 import logging
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 from modules.custody import log_step
 from modules.hashing import write_manifest
 from modules.os_detect import check_environment
+from modules.report import build_report
+from modules.timeline import build_timeline
 
 SUBDIRS = ["memory", "artifacts", "volatile", "findings", "report", "logs"]
 
@@ -14,6 +16,7 @@ CONFIG = {
     "winpmem": os.path.join("tools", "winpmem", "winpmem.exe"),
     "kape": os.path.join("tools", "kape", "kape.exe"),
     "yara_rules": os.path.join("yara_rules", "eicar.yar"),
+    "tool_version": "v0.4",
 }
 
 
@@ -38,7 +41,7 @@ def setup_logger(case_dir):
 
 
 def _load_step(module_name, func_name):
-    # Import and return a phase callable, or None if the module is not available yet.
+    # Import and return a phase callable, or None if the module/dependency is unavailable.
     try:
         mod = importlib.import_module(module_name)
         return getattr(mod, func_name)
@@ -65,7 +68,7 @@ def _run_tool_phase(case_dir, step, tool, module_name, func_name, bin_path):
     fn = _load_step(module_name, func_name)
     if fn is None:
         logging.warning("%s not available yet; skipping %s.", module_name, step)
-        log_step(case_dir, step, tool, "skipped", f"{module_name} not merged")
+        log_step(case_dir, step, tool, "skipped", f"{module_name} not ready")
         return False
     if not os.path.exists(bin_path):
         logging.warning("%s binary missing at %s; skipping %s.", tool, bin_path, step)
@@ -74,14 +77,31 @@ def _run_tool_phase(case_dir, step, tool, module_name, func_name, bin_path):
     return _run_step(case_dir, step, tool, fn, case_dir, bin_path)
 
 
-def run_phase_volatile(case_dir):
-    # Collect live volatile system state if volatile_data.py is available.
-    fn = _load_step("modules.volatile_data", "collect_volatile")
+def _run_case_phase(case_dir, step, tool, module_name, func_name):
+    # Run a module function that takes only case_dir if available.
+    fn = _load_step(module_name, func_name)
     if fn is None:
-        logging.warning("modules.volatile_data not available yet; skipping volatile collection.")
-        log_step(case_dir, "phase_3_volatile", "volatile_data", "skipped", "volatile_data.py not merged")
+        logging.warning("%s.%s not available yet; skipping %s.", module_name, func_name, step)
+        log_step(case_dir, step, tool, "skipped", f"{func_name} not ready")
         return False
-    return _run_step(case_dir, "phase_3_volatile", "volatile_data", fn, case_dir)
+    return _run_step(case_dir, step, tool, fn, case_dir)
+
+
+def run_phase_yara(case_dir, cfg):
+    # Run YARA scan over collected artifacts if yara_scan and rules file exist.
+    fn = _load_step("modules.yara_scan", "scan_folder")
+    rules_file = cfg.get("yara_rules", "")
+    if fn is None:
+        logging.warning("modules.yara_scan unavailable (check yara-python); skipping YARA.")
+        log_step(case_dir, "phase_5_yara", "yara_scan", "skipped", "yara_scan unavailable")
+        return False
+    if not os.path.exists(rules_file):
+        logging.warning("YARA rules missing at %s; skipping YARA.", rules_file)
+        log_step(case_dir, "phase_5_yara", "yara_scan", "skipped", f"missing {rules_file}")
+        return False
+    target = os.path.join(case_dir, "artifacts")
+    out_json = os.path.join(case_dir, "findings", "yara.json")
+    return _run_step(case_dir, "phase_5_yara", "yara_scan", fn, rules_file, target, out_json)
 
 
 def run_pipeline(case_dir, cfg):
@@ -94,19 +114,32 @@ def run_pipeline(case_dir, cfg):
     _run_tool_phase(case_dir, "phase_2_memory", "winpmem", "modules.memory", "capture_memory", cfg["winpmem"])
 
     logging.info("[3/6] Collecting volatile data (processes, network, users, tasks, services)...")
-    run_phase_volatile(case_dir)
+    _run_case_phase(case_dir, "phase_3_volatile", "volatile_data", "modules.volatile_data", "collect_volatile")
 
     logging.info("[4/6] Collecting disk artifacts (KAPE)...")
     _run_tool_phase(case_dir, "phase_4_artifacts", "kape", "modules.artifacts", "collect_kape", cfg["kape"])
 
-    logging.info("[5/6] Detection (pending Stage C modules)...")
-    log_step(case_dir, "phase_5_detection", "detection", "skipped", "Stage C modules pending")
+    logging.info("[5/6] Running detection (YARA, EVTX)...")
+    run_phase_yara(case_dir, cfg)
+    _run_case_phase(case_dir, "phase_5_evtx", "evtx_parser", "modules.evtx_parser", "scan_event_logs")
 
-    logging.info("[6/6] Finalizing custody log and writing SHA-256 manifest...")
+    logging.info("[6/6] Building timeline, hashing evidence, and generating HTML report...")
+    _run_step(case_dir, "phase_6_timeline", "timeline", build_timeline, case_dir)
+    logging.info("Finalizing custody log and writing SHA-256 manifest...")
     logging.shutdown()
 
     count = write_manifest(case_dir)
-    print(f"\nDone! Case saved to {case_dir} ({count} file(s) hashed in manifest.sha256).")
+    case_id = os.path.basename(os.path.abspath(case_dir)).removeprefix("Case_")
+    case_info = {
+        "case_id": case_id,
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "tool_version": cfg.get("tool_version", "v0.4"),
+    }
+    try:
+        report_path = build_report(case_dir, case_info)
+        print(f"\nDone! Case saved to {case_dir} ({count} file(s) hashed). Report: {report_path}")
+    except Exception as exc:
+        print(f"\nCase hashed ({count} file(s)), but report generation failed: {exc}")
 
 
 def main():
