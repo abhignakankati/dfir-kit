@@ -1,3 +1,4 @@
+import importlib
 import logging
 import os
 import sys
@@ -32,51 +33,80 @@ def setup_logger(case_dir):
         level=logging.INFO,
         format=fmt,
         handlers=[logging.FileHandler(log_file), logging.StreamHandler()],
+        force=True,
     )
 
 
-def run_phase_memory(case_dir, cfg):
-    # Capture physical memory using WinPmem if module and binary are available.
-    winpmem_path = cfg["winpmem"]
+def _load_step(module_name, func_name):
+    # Import and return a phase callable, or None if the module is not available yet.
     try:
-        from modules.memory import capture_memory
-    except ImportError:
-        logging.warning("modules/memory.py not found yet; skipping memory capture.")
-        log_step(case_dir, "phase_2_memory", "winpmem", "skipped", "memory.py not merged")
-        return
+        mod = importlib.import_module(module_name)
+        return getattr(mod, func_name)
+    except (ImportError, AttributeError):
+        return None
 
-    if not os.path.exists(winpmem_path):
-        logging.warning("WinPmem binary missing at %s; skipping.", winpmem_path)
-        log_step(case_dir, "phase_2_memory", "winpmem", "skipped", f"missing {winpmem_path}")
-        return
 
+def _run_step(case_dir, step, tool, fn, *args):
+    # Execute a phase function inside try/except and record outcome in custody.json.
     try:
-        out = capture_memory(case_dir, winpmem_path)
-        log_step(case_dir, "phase_2_memory", "winpmem", "ok", str(out))
+        result = fn(*args)
+        detail = str(result) if result is not None else "completed"
+        log_step(case_dir, step, tool, "ok", detail)
+        logging.info("Completed %s (%s)", step, tool)
+        return True
     except Exception as exc:
-        logging.exception("Phase 2 (memory) failed: %s", exc)
-        log_step(case_dir, "phase_2_memory", "winpmem", "error", str(exc))
+        logging.exception("Phase %s (%s) failed: %s", step, tool, exc)
+        log_step(case_dir, step, tool, "error", str(exc))
+        return False
+
+
+def _run_tool_phase(case_dir, step, tool, module_name, func_name, bin_path):
+    # Run a phase backed by an external binary if both module and binary exist.
+    fn = _load_step(module_name, func_name)
+    if fn is None:
+        logging.warning("%s not available yet; skipping %s.", module_name, step)
+        log_step(case_dir, step, tool, "skipped", f"{module_name} not merged")
+        return False
+    if not os.path.exists(bin_path):
+        logging.warning("%s binary missing at %s; skipping %s.", tool, bin_path, step)
+        log_step(case_dir, step, tool, "skipped", f"missing {bin_path}")
+        return False
+    return _run_step(case_dir, step, tool, fn, case_dir, bin_path)
+
+
+def run_phase_volatile(case_dir):
+    # Collect live volatile system state if volatile_data.py is available.
+    fn = _load_step("modules.volatile_data", "collect_volatile")
+    if fn is None:
+        logging.warning("modules.volatile_data not available yet; skipping volatile collection.")
+        log_step(case_dir, "phase_3_volatile", "volatile_data", "skipped", "volatile_data.py not merged")
+        return False
+    return _run_step(case_dir, "phase_3_volatile", "volatile_data", fn, case_dir)
 
 
 def run_pipeline(case_dir, cfg):
     # Run the DFIR collection and analysis phases in order of volatility.
-    logging.info("PHASE 1: identify system")
+    logging.info("[1/6] Identifying system environment...")
     check_environment(case_dir)
     log_step(case_dir, "phase_1_identify", "os_detect", "ok", "Environment verified")
 
-    logging.info("PHASE 2: memory")
-    run_phase_memory(case_dir, cfg)
+    logging.info("[2/6] Capturing physical memory (WinPmem)...")
+    _run_tool_phase(case_dir, "phase_2_memory", "winpmem", "modules.memory", "capture_memory", cfg["winpmem"])
 
-    logging.info("PHASE 3: volatile data (pending Person 2 volatile_data.py)")
-    logging.info("PHASE 4: disk artifacts (pending Person 2 artifacts.py)")
-    logging.info("PHASE 5: detection (pending Stage C modules)")
+    logging.info("[3/6] Collecting volatile data (processes, network, users, tasks, services)...")
+    run_phase_volatile(case_dir)
 
-    logging.info("PHASE 6: hashing and report")
-    logging.info("Finalizing custody log and SHA-256 manifest...")
+    logging.info("[4/6] Collecting disk artifacts (KAPE)...")
+    _run_tool_phase(case_dir, "phase_4_artifacts", "kape", "modules.artifacts", "collect_kape", cfg["kape"])
+
+    logging.info("[5/6] Detection (pending Stage C modules)...")
+    log_step(case_dir, "phase_5_detection", "detection", "skipped", "Stage C modules pending")
+
+    logging.info("[6/6] Finalizing custody log and writing SHA-256 manifest...")
     logging.shutdown()
 
     count = write_manifest(case_dir)
-    print(f"Manifest written for {count} file(s) in {case_dir}")
+    print(f"\nDone! Case saved to {case_dir} ({count} file(s) hashed in manifest.sha256).")
 
 
 def main():
