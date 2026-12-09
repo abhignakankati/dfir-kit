@@ -53,6 +53,9 @@ def check_environment(target_path="."):
     logging.info("Free disk space: %.2f GB", free_gb)
     logging.info("Administrator: %s", admin)
 
+    if free_gb < 4.0:
+        logging.warning("Low free space (%.2f GB) on evidence drive; memory capture may fail.", free_gb)
+
     if not admin:
         msg = "ERROR: Administrator privileges are required. Re-run as Administrator."
         logging.error(msg)
