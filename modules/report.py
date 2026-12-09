@@ -3,6 +3,7 @@ import logging
 import os
 import platform
 import socket
+import sys
 from datetime import datetime, timezone
 
 from jinja2 import Environment, FileSystemLoader
@@ -14,9 +15,15 @@ from modules.findings import (
     summarize_severities,
 )
 
-DEFAULT_TEMPLATE_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "templates"
-)
+
+def _default_template_dir():
+    # Resolve templates/ next to collect.exe when frozen, or project root otherwise.
+    if getattr(sys, "frozen", False):
+        return os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "templates")
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "templates")
+
+
+DEFAULT_TEMPLATE_DIR = _default_template_dir()
 
 
 def compute_overall_severity(findings):
@@ -111,10 +118,10 @@ def build_report(
     info.setdefault("generated_at", datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     info.setdefault("hostname", socket.gethostname())
     info.setdefault("os_version", platform.platform())
-    info.setdefault("tool_version", "v0.4")
+    info.setdefault("tool_version", "v0.5")
     info.setdefault("overall_severity", severity_counts["overall"])
 
-    tpl_dir = template_dir or DEFAULT_TEMPLATE_DIR
+    tpl_dir = template_dir or _default_template_dir()
     env = Environment(loader=FileSystemLoader(tpl_dir), autoescape=True)
     html = env.get_template("report.html.j2").render(
         case=info,
