@@ -18,6 +18,15 @@
    * `[5/6]` YARA, Event Log, and Persistence scanning (`findings/`)
    * `[6/6]` Timeline generation, SHA-256 manifest, and HTML report (`report/report.html`)
 
+## 2b. Running Mode B (powered-off PC)
+1. Do **not** boot Windows. Boot the PC from the Ventoy USB and choose the Linux live ISO.
+2. Open a terminal in the USB folder and run: `sudo bash linux_collect.sh INC2026_01`
+   (add the partition, e.g. `/dev/sda3`, if the script cannot find it: use `lsblk` to check).
+3. The script mounts the Windows disk **read-only**, copies event logs and registry hives into `Case_<ID>/artifacts/`, then runs detection, hashing and the report.
+4. If it reports a **BitLocker** volume, the recovery key is needed. Nothing is collected without it.
+5. Open `Case_<ID>/report/report.html`. The report is marked "Mode B": no RAM or live process data.
+6. If packages are missing in the live system, install them offline first (see `docs/SETUP.md`, section 5).
+
 ## 3. Reading the Incident Report
 Open `Case_<ID>/report/report.html` in any web browser:
 * **Case Summary & Overall Severity Badge:** Shows `Clean`, `Low`, `Medium`, `High`, or `Critical` plus per-severity counts.
