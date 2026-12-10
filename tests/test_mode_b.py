@@ -10,6 +10,23 @@ from modules import evtx_parser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def _find_bash():
+    # On Windows, prefer Git Bash over the WSL System32\bash.exe stub (which drops env vars).
+    if os.name == "nt":
+        git_exe = shutil.which("git")
+        if git_exe:
+            git_bash = os.path.join(os.path.dirname(os.path.dirname(git_exe)), "bin", "bash.exe")
+            if os.path.exists(git_bash):
+                return git_bash
+        prog_bash = r"C:\Program Files\Git\bin\bash.exe"
+        if os.path.exists(prog_bash):
+            return prog_bash
+    return shutil.which("bash")
+
+
+BASH_BIN = _find_bash()
+
+
 def _fake_windows(tmp_path):
     # Build a tiny fake Windows disk tree with mixed-case folder names.
     win = tmp_path / "disk" / "Windows" / "System32"
@@ -23,7 +40,7 @@ def _fake_windows(tmp_path):
     return tmp_path / "disk"
 
 
-@pytest.mark.skipif(shutil.which("bash") is None, reason="bash not available")
+@pytest.mark.skipif(BASH_BIN is None, reason="bash not available")
 def test_linux_collect_copies_into_kape_layout(tmp_path):
     # Verify linux_collect.sh copies logs/hives into Case_<ID>/artifacts/C/... and builds a report.
     disk = _fake_windows(tmp_path)
@@ -31,7 +48,7 @@ def test_linux_collect_copies_into_kape_layout(tmp_path):
     out.mkdir()
     env = dict(os.environ, DFIR_SOURCE_DIR=disk.as_posix(), DFIR_OUT=out.as_posix())
     r = subprocess.run(
-        ["bash", "linux_collect.sh", "T 1"],
+        [BASH_BIN, "linux_collect.sh", "T 1"],
         cwd=ROOT, env=env, capture_output=True, text=True, timeout=120,
     )
     assert r.returncode == 0, r.stdout + r.stderr
@@ -43,7 +60,7 @@ def test_linux_collect_copies_into_kape_layout(tmp_path):
     assert (case / "manifest.sha256").exists()
 
 
-@pytest.mark.skipif(shutil.which("bash") is None, reason="bash not available")
+@pytest.mark.skipif(BASH_BIN is None, reason="bash not available")
 def test_linux_collect_never_writes_to_source(tmp_path):
     # Verify the source disk tree is unchanged after collection (read-only behaviour).
     disk = _fake_windows(tmp_path)
@@ -52,7 +69,7 @@ def test_linux_collect_never_writes_to_source(tmp_path):
     usb.mkdir()
     env = dict(os.environ, DFIR_SOURCE_DIR=disk.as_posix(), DFIR_OUT=usb.as_posix())
     r = subprocess.run(
-        ["bash", "linux_collect.sh", "T2"],
+        [BASH_BIN, "linux_collect.sh", "T2"],
         cwd=ROOT, env=env, capture_output=True, text=True, timeout=120,
     )
     assert r.returncode == 0, r.stdout + r.stderr
