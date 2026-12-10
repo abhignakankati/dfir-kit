@@ -115,6 +115,12 @@
       </div>
     </header>
 
+    {% if case.mode_note %}
+    <section class="section" style="border-left:4px solid #d97706;">
+      <strong>Collection mode:</strong> {{ case.mode_note }}
+    </section>
+    {% endif %}
+
     <section class="section">
       <h2>1. Case Summary</h2>
       <div class="grid">
