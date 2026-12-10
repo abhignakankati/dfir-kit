@@ -11,7 +11,7 @@ laptops and the VM use the **same versions**.
 | Linux live ISO | (Ubuntu/Debian version) | distro website | Ventoy USB | Mode B |
 | Portable Python (optional) | 3.11.x embeddable | python.org | `python/` | `RUN_ME.bat` |
 
-SHA-256 of each downloaded file (fill in after download, verify on the second laptop):
+SHA-256 of each downloaded file (filled in after download, verify on the second laptop):
 
 | File | SHA-256 |
 |------|---------|
