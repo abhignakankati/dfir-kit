@@ -161,6 +161,11 @@ def run_pipeline(case_dir, cfg):
     _run_case_phase(case_dir, "phase_5_evtx", "evtx_parser", "modules.evtx_parser", "scan_event_logs")
     _run_case_phase(case_dir, "phase_5_persistence", "persistence", "modules.persistence", "scan_persistence")
 
+    _finalize(case_dir, cfg)
+
+
+def _finalize(case_dir, cfg, extra_info=None):
+    # Build timeline, write the SHA-256 manifest, and generate the HTML report.
     logging.info("[6/6] Building timeline, hashing evidence, and generating HTML report...")
     _run_step(case_dir, "phase_6_timeline", "timeline", build_timeline, case_dir)
     logging.info("Finalizing custody log and writing SHA-256 manifest...")
@@ -173,6 +178,7 @@ def run_pipeline(case_dir, cfg):
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "tool_version": cfg.get("tool_version", "v0.5-dev"),
     }
+    case_info.update(extra_info or {})
     try:
         report_path = build_report(case_dir, case_info)
         print(f"\nDone! Case saved to {case_dir} ({count} file(s) hashed). Report: {report_path}")
@@ -180,16 +186,40 @@ def run_pipeline(case_dir, cfg):
         print(f"\nCase hashed ({count} file(s)), but report generation failed: {exc}")
 
 
+def run_pipeline_mode_b(case_dir, cfg):
+    # Mode B: run detection on files already copied by linux_collect.sh (no RAM, no live tools).
+    log_step(case_dir, "phase_1_identify", "linux_collect", "ok", "Offline disk copied read-only")
+    logging.info("[Mode B] Running detection (YARA, EVTX, Persistence) on copied files...")
+    run_phase_yara(case_dir, cfg)
+    _run_case_phase(case_dir, "phase_5_evtx", "evtx_parser", "modules.evtx_parser", "scan_event_logs")
+    _run_case_phase(case_dir, "phase_5_persistence", "persistence", "modules.persistence", "scan_persistence")
+    _finalize(
+        case_dir,
+        cfg,
+        {
+            "hostname": "Offline disk (not booted)",
+            "os_version": "Windows disk mounted read-only from Linux live USB",
+            "mode_note": "Mode B (boot mode): evidence copied from a powered-off disk mounted read-only. "
+            "No RAM capture and no live volatile data (processes, connections) are available.",
+        },
+    )
+
+
 def parse_args(argv=None):
     # Parse optional CLI arguments such as --case-id.
     parser = argparse.ArgumentParser(description="Portable DFIR Kit Live Collector (Mode A)")
     parser.add_argument("--case-id", help="Case identifier (prompted if omitted)")
+    parser.add_argument("--mode-b", action="store_true",
+                        help="Mode B: run detection on an existing Case folder made by linux_collect.sh")
+    parser.add_argument("--case-dir", help="Existing Case_<ID> folder (required with --mode-b)")
     return parser.parse_args(argv)
 
 
 def main(argv=None):
     # Prompt for a case ID (or read --case-id), initialize case folder, and run pipeline.
     args = parse_args(argv)
+    if args.mode_b:
+        return main_mode_b(args.case_dir)
     raw_id = (args.case_id or input("Enter case ID: ")).strip()
     try:
         case_dir = create_case(raw_id)
@@ -211,6 +241,24 @@ def main(argv=None):
         sys.exit(130)
     except Exception as exc:
         logging.exception("Unexpected pipeline error: %s", exc)
+        log_step(case_dir, "pipeline", "collect", "error", str(exc))
+        sys.exit(1)
+
+
+def main_mode_b(case_dir):
+    # Validate the Case folder from linux_collect.sh, then run the Mode B pipeline.
+    if not case_dir or not os.path.isdir(os.path.join(case_dir, "artifacts")):
+        print("ERROR: --mode-b needs --case-dir pointing to a Case_<ID> folder containing artifacts/")
+        sys.exit(1)
+    case_dir = os.path.abspath(case_dir)
+    for d in SUBDIRS:
+        os.makedirs(os.path.join(case_dir, d), exist_ok=True)
+    setup_logger(case_dir)
+    logging.info("Mode B analysis started at %s (case_dir=%s)", datetime.now().isoformat(), case_dir)
+    try:
+        run_pipeline_mode_b(case_dir, CONFIG)
+    except Exception as exc:
+        logging.exception("Unexpected Mode B error: %s", exc)
         log_step(case_dir, "pipeline", "collect", "error", str(exc))
         sys.exit(1)
 
