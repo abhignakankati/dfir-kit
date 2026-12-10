@@ -21,9 +21,23 @@ SUBDIRS = ["memory", "artifacts", "volatile", "findings", "report", "logs"]
 CONFIG = {
     "winpmem": os.path.join(APP_DIR, "tools", "winpmem", "winpmem.exe"),
     "kape": os.path.join(APP_DIR, "tools", "kape", "kape.exe"),
-    "yara_rules": os.path.join(APP_DIR, "yara_rules", "eicar.yar"),
-    "tool_version": "v0.5-dev",
+    "yara_rules": os.path.join(APP_DIR, "yara_rules"),
+    "tool_version": "v0.9-dev",
 }
+
+
+def resolve_winpmem(configured_path):
+    # Return configured WinPmem path, or auto-detect a *.exe inside tools/winpmem/.
+    if os.path.exists(configured_path):
+        return configured_path
+    winpmem_dir = os.path.dirname(configured_path)
+    if os.path.isdir(winpmem_dir):
+        exes = sorted(fn for fn in os.listdir(winpmem_dir) if fn.lower().endswith(".exe"))
+        preferred = [fn for fn in exes if "winpmem" in fn.lower()]
+        pick = (preferred or exes or [None])[0]
+        if pick:
+            return os.path.join(winpmem_dir, pick)
+    return configured_path
 
 
 def sanitize_case_id(case_id):
@@ -148,7 +162,8 @@ def run_pipeline(case_dir, cfg):
     log_step(case_dir, "phase_1_identify", "os_detect", "ok", "Environment verified")
 
     logging.info("[2/6] Capturing physical memory (WinPmem)...")
-    _run_tool_phase(case_dir, "phase_2_memory", "winpmem", "modules.memory", "capture_memory", cfg["winpmem"])
+    winpmem_bin = resolve_winpmem(cfg["winpmem"])
+    _run_tool_phase(case_dir, "phase_2_memory", "winpmem", "modules.memory", "capture_memory", winpmem_bin)
 
     logging.info("[3/6] Collecting volatile data (processes, network, users, tasks, services)...")
     _run_case_phase(case_dir, "phase_3_volatile", "volatile_data", "modules.volatile_data", "collect_volatile")
