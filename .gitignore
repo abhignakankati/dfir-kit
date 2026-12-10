@@ -8,8 +8,8 @@ Case_*/
 *.vdi
 *.vmdk
 *.iso
-tools/*.exe
-tools/**/*.exe
+tools/*
+!tools/README.md
 build/
 dist/
 *.spec

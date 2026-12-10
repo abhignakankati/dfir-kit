@@ -39,12 +39,22 @@ def read_run_keys(hive_path, key_paths):
     return found
 
 
+def _resolve_services_key(reg):
+    # Resolve active ControlSetNNN\Services via Select\Current, defaulting to ControlSet001.
+    try:
+        current = int(reg.open("Select").value("Current").value())
+        return f"ControlSet{current:03d}\\Services"
+    except Exception:
+        return "ControlSet001\\Services"
+
+
 def read_suspicious_services(system_hive_path):
-    # Inspect ControlSet001\Services ImagePath values and return suspicious entries.
+    # Inspect active ControlSet\Services ImagePath values and return suspicious entries.
     reg = Registry.Registry(system_hive_path)
     found = []
+    services_key = _resolve_services_key(reg)
     try:
-        services = reg.open("ControlSet001\\Services")
+        services = reg.open(services_key)
     except Registry.RegistryKeyNotFoundException:
         return found
     for sub in services.subkeys():
@@ -53,7 +63,7 @@ def read_suspicious_services(system_hive_path):
         except Registry.RegistryValueNotFoundException:
             continue
         if _is_suspicious(image) or _is_suspicious(sub.name()):
-            found.append({"name": sub.name(), "image": image})
+            found.append({"name": sub.name(), "image": image, "key": f"{services_key}\\{sub.name()}"})
     return found
 
 
@@ -119,6 +129,7 @@ def scan_persistence(case_dir):
                         )
                     else:
                         for svc in read_suspicious_services(full):
+                            svc_key = svc.get("key", f"ControlSet001\\Services\\{svc['name']}")
                             findings.append(
                                 {
                                     "id": f"PERS-{len(findings) + 1:04d}",
@@ -127,7 +138,7 @@ def scan_persistence(case_dir):
                                     "severity": "High",
                                     "title": f"Suspicious service: {svc['name']}",
                                     "description": f"ImagePath: {svc['image']}",
-                                    "artifact_path": f"{rel} (ControlSet001\\Services\\{svc['name']})",
+                                    "artifact_path": f"{rel} ({svc_key})",
                                 }
                             )
                         continue
