@@ -8,7 +8,7 @@
 
 ## 2. Running Mode A (Live Windows)
 1. Plug in the DFIR USB drive (do **not** copy tools onto `C:\`—output is written directly into `Case_<ID>` on the USB).
-2. Launch `RUN_ME.bat` (or open PowerShell **as Administrator** in the kit folder and run `collect.py`).
+2. Launch `RUN_ME.bat` (or open PowerShell **as Administrator** in the kit folder and run `collect.py`, optionally passing `--scan-dir C:\TestLab` to include a specific folder in the YARA scan).
 3. Enter a short **Case ID** (letters, numbers, `-`, `_`, e.g., `INC2026_01`).
 4. Wait for phases `[1/6]` through `[6/6]` to complete:
    * `[1/6]` Environment check (verifies Administrator rights, OS, RAM, free space)
@@ -16,7 +16,7 @@
    * `[3/6]` Live volatile data (`volatile/*.txt`)
    * `[4/6]` Disk artifacts via KAPE (`artifacts/`)
    * `[5/6]` YARA, Event Log, and Persistence scanning (`findings/`)
-   * `[6/6]` Timeline generation, SHA-256 manifest, and HTML report (`report/report.html`)
+   * `[6/6]` Timeline generation, SHA-256 manifest, and HTML report (`report/report.html`, excluded from `manifest.sha256` because it embeds the manifest hashes)
 
 ## 2b. Running Mode B (powered-off PC)
 1. Do **not** boot Windows. Boot the PC from the Ventoy USB and choose the Linux live ISO.

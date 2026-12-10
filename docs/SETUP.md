@@ -6,7 +6,7 @@ Git (Git Bash), Python 3.11+ (tick "Add Python to PATH"), VS Code, VirtualBox.
 ```bash
 git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
-git clone https://github.com/<leader-username>/dfir-kit.git
+git clone https://github.com/abhignakankati/dfir-kit.git
 cd dfir-kit
 python -m venv .venv
 source .venv/Scripts/activate      # Git Bash on Windows
@@ -14,9 +14,9 @@ pip install -r requirements.txt
 ```
 
 ## 2. yara-python will not install?
-Install **Microsoft C++ Build Tools**, or use a prebuilt wheel that matches your Python version:
-`pip install --only-binary :all: yara-python`.
-> Person 2: write here the method that actually worked for you (Python version, command, date).
+Use **Python 3.12** (recommended — PyPI provides prebuilt Windows wheels for 3.11–3.13, no compiler needed):
+`py -3.12 -m venv .venv` then `pip install -r requirements.txt`.
+On Python 3.14+, install **Microsoft Visual C++ Build Tools** (*Desktop development with C++*) before running `pip install -r requirements.txt`.
 
 ## 3. Test VM (Person 2)
 1. Windows 10/11 evaluation ISO, VirtualBox VM: 4 GB RAM, 2 CPUs, 50 GB disk, local account.
@@ -45,6 +45,6 @@ pip install --no-index --find-links wheels -r requirements.txt
 
 ## 6. Verify evidence integrity
 ```bash
-python -c "from modules.hashing import verify_manifest; print(verify_manifest('Case_TEST1') or 'ALL FILES INTACT')"
+python -m modules.hashing Case_TEST1
 ```
-An empty list means nothing changed; otherwise the changed files are listed.
+Exit code `0` (`[OK]`) means all evidence files match `manifest.sha256` and no extra files were injected; exit code `1` lists any modified, missing, or unexpected files.

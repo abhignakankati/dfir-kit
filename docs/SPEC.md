@@ -59,3 +59,4 @@ All detection modules (`yara_scan.py`, `evtx_parser.py`, `persistence.py`) must 
 - Write output only into the Case folder.
 - Each function has a one-line comment saying what it does.
 - Tests (`pytest`) for hashing and timeline at least.
+- `report/report.html` is generated after `manifest.sha256` because it embeds the manifest hashes, so `verify_manifest()` excludes `report/report.html` and `manifest.sha256`.

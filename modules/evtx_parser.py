@@ -15,6 +15,7 @@ WATCH = {
     1102: "Audit log cleared",
 }
 SEV = {1102: "Critical", 4720: "High", 7045: "High", 4625: "Medium", 4688: "Low"}
+MAX_NOISY_PER_ID = 20
 
 
 def parse_evtx(path):
@@ -84,12 +85,51 @@ def detect_bruteforce(events, artifact_path, start_id=1, threshold=5, window_min
     return clusters
 
 
+def _append_file_findings(findings, ev_list, rel_path, max_noisy=MAX_NOISY_PER_ID):
+    # Convert one EVTX file's events into findings, capping noisy 4688/4625 entries.
+    counts = {4625: 0, 4688: 0}
+    last_ts = {4625: "", 4688: ""}
+
+    for ev in ev_list:
+        eid = ev["event_id"]
+        if eid in counts:
+            counts[eid] += 1
+            last_ts[eid] = ev["time"]
+            if counts[eid] > max_noisy:
+                continue
+        findings.append(
+            {
+                "id": f"EVTX-{len(findings) + 1:04d}",
+                "source": "evtx",
+                "timestamp": ev["time"],
+                "severity": SEV[eid],
+                "title": ev["meaning"],
+                "description": f"Event ID {eid}",
+                "artifact_path": rel_path,
+            }
+        )
+
+    for eid, total in counts.items():
+        if total > max_noisy:
+            findings.append(
+                {
+                    "id": f"EVTX-{len(findings) + 1:04d}",
+                    "source": "evtx",
+                    "timestamp": last_ts[eid],
+                    "severity": SEV[eid],
+                    "title": f"{WATCH[eid]} summary ({total} events)",
+                    "description": f"Showing first {max_noisy} of {total} Event ID {eid} records",
+                    "artifact_path": rel_path,
+                }
+            )
+
+    findings.extend(detect_bruteforce(ev_list, rel_path, start_id=len(findings) + 1))
+
+
 def scan_event_logs(case_dir):
-    # Scan all .evtx files under artifacts/ and write findings/events.json.
+    # Scan all .evtx files under artifacts/ per file and write findings/events.json.
     artifacts_dir = os.path.join(case_dir, "artifacts")
     findings = []
-    all_events = []
-    last_sec_path = ""
 
     if os.path.isdir(artifacts_dir):
         for root, dirs, files in os.walk(artifacts_dir):
@@ -104,29 +144,7 @@ def scan_event_logs(case_dir):
                 except Exception as exc:
                     logging.warning("Skipping unreadable EVTX %s: %s", rel, exc)
                     continue
-                if "security" in fn.lower():
-                    last_sec_path = rel
-                for ev in ev_list:
-                    all_events.append(ev)
-                    findings.append(
-                        {
-                            "id": f"EVTX-{len(findings) + 1:04d}",
-                            "source": "evtx",
-                            "timestamp": ev["time"],
-                            "severity": SEV[ev["event_id"]],
-                            "title": ev["meaning"],
-                            "description": f"Event ID {ev['event_id']}",
-                            "artifact_path": rel,
-                        }
-                    )
-
-    findings.extend(
-        detect_bruteforce(
-            all_events,
-            last_sec_path or "artifacts/Security.evtx",
-            start_id=len(findings) + 1,
-        )
-    )
+                _append_file_findings(findings, ev_list, rel)
 
     findings_dir = os.path.join(case_dir, "findings")
     os.makedirs(findings_dir, exist_ok=True)

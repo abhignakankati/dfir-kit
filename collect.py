@@ -152,6 +152,17 @@ def run_phase_yara(case_dir, cfg):
             mem_dir,
             os.path.join(case_dir, "findings", "yara_memory.json"),
         )
+    for idx, extra_dir in enumerate(cfg.get("scan_dirs") or (), start=1):
+        if os.path.isdir(extra_dir):
+            _run_step(
+                case_dir,
+                f"phase_5_yara_extra_{idx}",
+                "yara_scan",
+                fn,
+                rules_file,
+                extra_dir,
+                os.path.join(case_dir, "findings", f"yara_extra_{idx}.json"),
+            )
     return ok
 
 
@@ -221,9 +232,11 @@ def run_pipeline_mode_b(case_dir, cfg):
 
 
 def parse_args(argv=None):
-    # Parse optional CLI arguments such as --case-id.
+    # Parse optional CLI arguments such as --case-id, --mode-b, and --scan-dir.
     parser = argparse.ArgumentParser(description="Portable DFIR Kit Live Collector (Mode A)")
     parser.add_argument("--case-id", help="Case identifier (prompted if omitted)")
+    parser.add_argument("--scan-dir", action="append", default=[],
+                        help="Extra folder for YARA scan (e.g. C:\\TestLab)")
     parser.add_argument("--mode-b", action="store_true",
                         help="Mode B: run detection on an existing Case folder made by linux_collect.sh")
     parser.add_argument("--case-dir", help="Existing Case_<ID> folder (required with --mode-b)")
@@ -233,8 +246,11 @@ def parse_args(argv=None):
 def main(argv=None):
     # Prompt for a case ID (or read --case-id), initialize case folder, and run pipeline.
     args = parse_args(argv)
+    run_cfg = dict(CONFIG)
+    if args.scan_dir:
+        run_cfg["scan_dirs"] = args.scan_dir
     if args.mode_b:
-        return main_mode_b(args.case_dir)
+        return main_mode_b(args.case_dir, run_cfg)
     raw_id = (args.case_id or input("Enter case ID: ")).strip()
     try:
         case_dir = create_case(raw_id)
@@ -246,7 +262,7 @@ def main(argv=None):
     logging.info("Case %s started at %s (case_dir=%s)", raw_id, datetime.now().isoformat(), case_dir)
 
     try:
-        run_pipeline(case_dir, CONFIG)
+        run_pipeline(case_dir, run_cfg)
     except PermissionError:
         log_step(case_dir, "phase_1_identify", "os_detect", "error", "Not Administrator")
         sys.exit(1)
@@ -260,7 +276,7 @@ def main(argv=None):
         sys.exit(1)
 
 
-def main_mode_b(case_dir):
+def main_mode_b(case_dir, cfg=None):
     # Validate the Case folder from linux_collect.sh, then run the Mode B pipeline.
     if not case_dir or not os.path.isdir(os.path.join(case_dir, "artifacts")):
         print("ERROR: --mode-b needs --case-dir pointing to a Case_<ID> folder containing artifacts/")
@@ -271,7 +287,7 @@ def main_mode_b(case_dir):
     setup_logger(case_dir)
     logging.info("Mode B analysis started at %s (case_dir=%s)", datetime.now().isoformat(), case_dir)
     try:
-        run_pipeline_mode_b(case_dir, CONFIG)
+        run_pipeline_mode_b(case_dir, cfg or CONFIG)
     except Exception as exc:
         logging.exception("Unexpected Mode B error: %s", exc)
         log_step(case_dir, "pipeline", "collect", "error", str(exc))
