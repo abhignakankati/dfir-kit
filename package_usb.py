@@ -10,7 +10,8 @@ def assemble_usb(repo_root=".", dest_dir="DFIR_USB"):
     dest_dir = os.path.abspath(dest_dir)
     os.makedirs(dest_dir, exist_ok=True)
 
-    for filename in ("RUN_ME.bat", "README.txt"):
+    # Mode B runs on Linux (cannot use collect.exe), so the script sources go on the USB too.
+    for filename in ("RUN_ME.bat", "README.txt", "linux_collect.sh", "collect.py", "requirements.txt"):
         src = os.path.join(repo_root, filename)
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(dest_dir, filename))
@@ -19,10 +20,11 @@ def assemble_usb(repo_root=".", dest_dir="DFIR_USB"):
     if os.path.exists(exe_src):
         shutil.copy2(exe_src, os.path.join(dest_dir, "collect.exe"))
 
-    for folder in ("templates", "yara_rules", "tools"):
+    for folder in ("templates", "yara_rules", "tools", "modules", "wheels"):
         src_dir = os.path.join(repo_root, folder)
         if os.path.isdir(src_dir):
-            shutil.copytree(src_dir, os.path.join(dest_dir, folder), dirs_exist_ok=True)
+            shutil.copytree(src_dir, os.path.join(dest_dir, folder), dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 
     return verify_usb_layout(dest_dir)
 
