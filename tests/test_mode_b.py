@@ -29,10 +29,10 @@ def test_linux_collect_copies_into_kape_layout(tmp_path):
     disk = _fake_windows(tmp_path)
     out = tmp_path / "usb"
     out.mkdir()
-    env = dict(os.environ, DFIR_SOURCE_DIR=str(disk), DFIR_OUT=str(out))
+    env = dict(os.environ, DFIR_SOURCE_DIR=disk.as_posix(), DFIR_OUT=out.as_posix())
     r = subprocess.run(
-        ["bash", os.path.join(ROOT, "linux_collect.sh"), "T 1"],
-        env=env, capture_output=True, text=True, timeout=120,
+        ["bash", "linux_collect.sh", "T 1"],
+        cwd=ROOT, env=env, capture_output=True, text=True, timeout=120,
     )
     assert r.returncode == 0, r.stdout + r.stderr
     case = out / "Case_T_1"
@@ -48,10 +48,14 @@ def test_linux_collect_never_writes_to_source(tmp_path):
     # Verify the source disk tree is unchanged after collection (read-only behaviour).
     disk = _fake_windows(tmp_path)
     before = sorted(str(p) for p in disk.rglob("*"))
-    env = dict(os.environ, DFIR_SOURCE_DIR=str(disk), DFIR_OUT=str(tmp_path / "usb"))
-    (tmp_path / "usb").mkdir()
-    subprocess.run(["bash", os.path.join(ROOT, "linux_collect.sh"), "T2"], env=env,
-                   capture_output=True, text=True, timeout=120)
+    usb = tmp_path / "usb"
+    usb.mkdir()
+    env = dict(os.environ, DFIR_SOURCE_DIR=disk.as_posix(), DFIR_OUT=usb.as_posix())
+    r = subprocess.run(
+        ["bash", "linux_collect.sh", "T2"],
+        cwd=ROOT, env=env, capture_output=True, text=True, timeout=120,
+    )
+    assert r.returncode == 0, r.stdout + r.stderr
     assert sorted(str(p) for p in disk.rglob("*")) == before
 
 

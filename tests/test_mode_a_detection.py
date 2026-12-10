@@ -67,3 +67,20 @@ def test_persistence_flags_run_keys_services_and_tasks(tmp_path, monkeypatch):
     assert any("TestTask" in t for t in titles)
     assert not any("ScheduledDefrag" in t for t in titles)
     assert json.loads((tmp_path / "findings" / "persistence.json").read_text(encoding="utf-8"))
+
+
+def test_evtx_caps_noisy_4688_and_tracks_per_file(tmp_path, monkeypatch):
+    # Verify noisy 4688 events are capped with a summary and brute force tracks per file.
+    sec = tmp_path / "artifacts" / "Security.evtx"
+    sec.parent.mkdir(parents=True)
+    sec.write_bytes(b"stub")
+
+    noisy_4688 = [
+        {"event_id": 4688, "time": "2026-12-09T10:00:00Z", "meaning": "Process created"}
+        for _ in range(35)
+    ]
+    monkeypatch.setattr(evtx_parser, "parse_evtx", lambda _p: noisy_4688)
+
+    findings = evtx_parser.scan_event_logs(str(tmp_path))
+    assert len(findings) == evtx_parser.MAX_NOISY_PER_ID + 1
+    assert findings[-1]["title"] == "Process created summary (35 events)"

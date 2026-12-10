@@ -156,3 +156,29 @@ def test_persistence_resolves_select_current():
         open=lambda _k: types.SimpleNamespace(value=lambda _v: types.SimpleNamespace(value=lambda: 2))
     )
     assert persistence._resolve_services_key(fake_reg) == "ControlSet002\\Services"
+
+
+def test_scan_dir_flag_runs_extra_yara(tmp_path, monkeypatch):
+    # Verify --scan-dir runs an extra YARA pass into findings/yara_extra_1.json.
+    extra = tmp_path / "TestLab"
+    extra.mkdir()
+    rules = tmp_path / "eicar.yar"
+    rules.write_text("rule Dummy { condition: false }", encoding="utf-8")
+
+    args = collect.parse_args(["--case-id", "SD1", "--scan-dir", str(extra)])
+    assert args.scan_dir == [str(extra)]
+
+    case_dir = collect.create_case("SD1", base=str(tmp_path))
+    collect.setup_logger(case_dir)
+    scanned_targets = []
+
+    def fake_yara(rules_file, target, out_json):
+        scanned_targets.append(target)
+        open(out_json, "w", encoding="utf-8").write("[]")
+        return []
+
+    monkeypatch.setattr(collect, "_load_step", lambda m, f: fake_yara if m == "modules.yara_scan" else None)
+    cfg = {"yara_rules": str(rules), "scan_dirs": args.scan_dir}
+    collect.run_phase_yara(case_dir, cfg)
+    assert str(extra) in scanned_targets
+    assert (tmp_path / "Case_SD1" / "findings" / "yara_extra_1.json").exists()

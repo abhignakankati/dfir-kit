@@ -35,10 +35,17 @@ done
 LOG="$CASE_DIR/logs/linux_collect.log"
 log() { echo "$(date -u +%FT%TZ) | $*" | tee -a "$LOG"; }
 
+PY_BIN="python3"
+if [[ -x "$SCRIPT_DIR/.venv/Scripts/python.exe" ]]; then
+  PY_BIN="$SCRIPT_DIR/.venv/Scripts/python.exe"
+elif [[ -x "$SCRIPT_DIR/.venv/bin/python3" ]]; then
+  PY_BIN="$SCRIPT_DIR/.venv/bin/python3"
+fi
+
 custody() { # step status detail
-  PYTHONPATH="$SCRIPT_DIR" python3 -c \
+  (cd "$SCRIPT_DIR" && "$PY_BIN" -c \
     "import sys; from modules.custody import log_step; log_step(sys.argv[1],sys.argv[2],'linux_collect',sys.argv[3],sys.argv[4])" \
-    "$CASE_DIR" "$1" "$2" "$3" 2>/dev/null || true
+    "$CASE_DIR" "$1" "$2" "$3") 2>>"$LOG" || log "WARNING: custody log_step failed for $1"
 }
 
 log "Case $CASE_ID started (Mode B). Output: $CASE_DIR"
@@ -147,10 +154,10 @@ if [[ "$MOUNTED_BY_US" -eq 1 ]]; then
 fi
 [[ "$copied" -gt 0 ]] || die "Nothing was copied; stopping before analysis."
 
-if command -v python3 >/dev/null 2>&1 && [[ -f "$SCRIPT_DIR/collect.py" ]]; then
+if command -v "$PY_BIN" >/dev/null 2>&1 && [[ -f "$SCRIPT_DIR/collect.py" ]]; then
   log "Running Mode B detection and report..."
-  (cd "$SCRIPT_DIR" && python3 collect.py --mode-b --case-dir "$CASE_DIR") \
-    || log "WARNING: analysis failed. Install packages: pip install --no-index --find-links wheels -r requirements.txt"
+  (cd "$SCRIPT_DIR" && "$PY_BIN" collect.py --mode-b --case-dir "$CASE_DIR") \
+    || die "Mode B analysis failed. Install packages: pip install --no-index --find-links wheels -r requirements.txt"
 else
   log "python3 or collect.py not found; copy done but analysis not run. Evidence is in $CASE_DIR"
 fi
