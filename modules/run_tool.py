@@ -1,5 +1,17 @@
 import logging
+import os
 import subprocess
+
+
+def _console_encoding():
+    # Windows console tools (netstat, tasklist...) print in the OEM code page, not UTF-8.
+    if os.name == "nt":
+        try:
+            import ctypes
+            return f"cp{ctypes.windll.kernel32.GetOEMCP()}"
+        except Exception:
+            pass
+    return "utf-8"
 
 
 def run_tool(cmd, timeout=600):
@@ -10,7 +22,7 @@ def run_tool(cmd, timeout=600):
             cmd,
             capture_output=True,
             text=True,
-            encoding="utf-8",
+            encoding=_console_encoding(),
             errors="replace",
             timeout=timeout,
         )

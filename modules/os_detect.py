@@ -56,6 +56,9 @@ def check_environment(target_path="."):
     if free_gb < 4.0:
         logging.warning("Low free space (%.2f GB) on evidence drive; memory capture may fail.", free_gb)
 
+    if ram_gb is not None and free_gb < ram_gb * 1.1:
+        logging.warning("Free space (%.2f GB) is less than RAM size (%.2f GB); the memory dump will not fit.", free_gb, ram_gb)
+
     if not admin:
         msg = "ERROR: Administrator privileges are required. Re-run as Administrator."
         logging.error(msg)

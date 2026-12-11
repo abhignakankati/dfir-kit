@@ -62,6 +62,8 @@ else
     while read -r dev fstype; do
       [[ "$fstype" == "BitLocker" ]] && { log "WARNING: $dev is BitLocker-encrypted (recovery key needed)."; BITLOCKER_SEEN="$dev"; continue; }
       [[ "$fstype" == "ntfs" ]] || continue
+      # Skip anything already mounted (e.g. this USB) so we never set it read-only or re-mount it.
+      findmnt -rn -S "$dev" >/dev/null 2>&1 && continue
       blockdev --setro "$dev" 2>/dev/null
       if mount -t ntfs-3g -o ro,norecover "$dev" "$MNT" 2>/dev/null; then
         if [[ -d "$MNT/Windows/System32" ]] || find "$MNT" -maxdepth 1 -iname windows | grep -q .; then

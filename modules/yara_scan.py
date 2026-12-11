@@ -57,7 +57,11 @@ def scan_folder(rules_file, target, out_json, case_dir=None):
                 rel = os.path.relpath(path, base_dir).replace("\\", "/")
                 for _rf, rules in compiled_rules:
                     try:
-                        matches = rules.match(path, timeout=120)
+                        try:
+                            big = os.path.getsize(path) > 256 * 1024 * 1024
+                        except OSError:
+                            big = False
+                        matches = rules.match(path, timeout=3600 if big else 120)
                     except Exception as exc:
                         logging.warning("YARA scan skipped %s: %s", rel, exc)
                         break

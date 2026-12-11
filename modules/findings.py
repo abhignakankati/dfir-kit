@@ -65,6 +65,12 @@ def load_findings(case_dir):
                 logging.warning("Skipping invalid finding %s[%d]: %s", path, idx, reason)
                 continue
             valid_items.append(normalize_finding(raw))
+    seen = {}
+    for item in valid_items:
+        n = seen.get(item["id"], 0) + 1
+        seen[item["id"]] = n
+        if n > 1:
+            item["id"] = f"{item['id']}-{n}"
     return valid_items
 
 

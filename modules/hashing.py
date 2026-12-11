@@ -3,10 +3,19 @@ import os
 import sys
 
 
+def _lp(path):
+    # Windows: prefix absolute paths with \\?\ so paths over 260 characters still open.
+    if os.name == "nt":
+        path = os.path.abspath(path)
+        if not path.startswith("\\\\?\\"):
+            return "\\\\?\\" + path
+    return path
+
+
 def sha256_file(path, chunk=1024 * 1024):
     # Compute and return the hex SHA-256 digest of a file in chunks.
     h = hashlib.sha256()
-    with open(path, "rb") as f:
+    with open(_lp(path), "rb") as f:
         while True:
             block = f.read(chunk)
             if not block:
@@ -25,11 +34,26 @@ def write_manifest(case_dir, name="manifest.sha256"):
                 continue
             full = os.path.join(root, fn)
             rel = os.path.relpath(full, case_dir).replace("\\", "/")
-            lines.append(sha256_file(full) + " " + rel)
+            if rel == "report/report.sha256":
+                continue
+            try:
+                lines.append(sha256_file(full) + " " + rel)
+            except OSError as exc:
+                # One unreadable file must not abort the whole manifest.
+                print(f"WARNING: could not hash {rel}: {exc}", file=sys.stderr)
+                lines.append("UNREADABLE_FILE_" + "0" * 48 + " " + rel)
     with open(os.path.join(case_dir, name), "w", encoding="utf-8") as f:
         if lines:
             f.write("\n".join(lines) + "\n")
     return len(lines)
+
+
+def write_report_hash(case_dir):
+    # Hash report/report.html into report/report.sha256 (report is built before the manifest).
+    rep = os.path.join(case_dir, "report", "report.html")
+    if os.path.exists(rep):
+        with open(os.path.join(case_dir, "report", "report.sha256"), "w", encoding="utf-8") as f:
+            f.write(sha256_file(rep) + " report.html\n")
 
 
 def verify_manifest(case_dir, name="manifest.sha256"):
@@ -55,9 +79,18 @@ def verify_manifest(case_dir, name="manifest.sha256"):
                 continue
             full = os.path.join(root, fn)
             rel = os.path.relpath(full, case_dir).replace("\\", "/")
-            if rel == "report/report.html" or rel in expected:
+            if rel in ("report/report.html", "report/report.sha256") or rel in expected:
                 continue
             bad.append(rel)
+
+    # The report is created after the manifest, so it is protected by its own small hash file.
+    rep = os.path.join(case_dir, "report", "report.html")
+    rep_hash = os.path.join(case_dir, "report", "report.sha256")
+    if os.path.exists(rep_hash):
+        with open(rep_hash, encoding="utf-8") as f:
+            want = f.read().strip().split(" ", 1)[0]
+        if not os.path.exists(rep) or sha256_file(rep) != want:
+            bad.append("report/report.html")
     return bad  # empty list means everything is intact
 
 

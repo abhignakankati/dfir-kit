@@ -7,7 +7,7 @@ import sys
 from datetime import datetime, timezone
 
 from modules.custody import log_step
-from modules.hashing import write_manifest
+from modules.hashing import write_manifest, write_report_hash
 from modules.os_detect import check_environment
 from modules.report import build_report
 from modules.timeline import build_timeline
@@ -195,9 +195,6 @@ def _finalize(case_dir, cfg, extra_info=None):
     logging.info("[6/6] Building timeline, hashing evidence, and generating HTML report...")
     _run_step(case_dir, "phase_6_timeline", "timeline", build_timeline, case_dir)
     logging.info("Finalizing custody log and writing SHA-256 manifest...")
-    logging.shutdown()
-
-    count = write_manifest(case_dir)
     case_id = os.path.basename(os.path.abspath(case_dir)).removeprefix("Case_")
     case_info = {
         "case_id": case_id,
@@ -205,11 +202,21 @@ def _finalize(case_dir, cfg, extra_info=None):
         "tool_version": cfg.get("tool_version", "v0.5-dev"),
     }
     case_info.update(extra_info or {})
+    report_path, report_err = None, None
     try:
-        report_path = build_report(case_dir, case_info)
-        print(f"\nDone! Case saved to {case_dir} ({count} file(s) hashed). Report: {report_path}")
+        report_path = build_report(case_dir, case_info)   # all logging happens BEFORE hashing
     except Exception as exc:
-        print(f"\nCase hashed ({count} file(s)), but report generation failed: {exc}")
+        report_err = exc
+        logging.exception("Report generation failed: %s", exc)
+    logging.shutdown()
+    logging.disable(logging.CRITICAL)                      # nothing may touch logs/ after hashing
+    count = write_manifest(case_dir)
+    write_report_hash(case_dir)
+    logging.disable(logging.NOTSET)
+    if report_err:
+        print(f"\nCase hashed ({count} file(s)), but report generation failed: {report_err}")
+    else:
+        print(f"\nDone! Case saved to {case_dir} ({count} file(s) hashed). Report: {report_path}")
 
 
 def run_pipeline_mode_b(case_dir, cfg):
