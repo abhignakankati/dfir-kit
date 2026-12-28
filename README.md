@@ -23,7 +23,7 @@ An offline USB-based Digital Forensics and Incident Response (DFIR) triage toolk
    .\.venv\Scripts\python.exe collect.py
    ```
    *(Or pass the ID non-interactively: `.\.venv\Scripts\python.exe collect.py --case-id INC001`.)*
-3. Open `Case_<ID>\report\report.html` in any browser.
+3. Open `Case_<ID>\report\report.html` in any browser or `Case_<ID>\report\report.pdf` in any PDF viewer.
 4. Verify evidence integrity at any time:
    ```powershell
    .\.venv\Scripts\python.exe -m modules.hashing Case_<ID>
@@ -54,4 +54,4 @@ python -m pytest -v
 ## Limitations & Future Scope
 
 * **Limitations:** Automated preliminary triage only (not court-certified). Mode A requires Administrator privileges and touches live memory while executing; Mode B cannot capture RAM, may be blocked by Secure Boot on some UEFI systems, and requires BitLocker recovery keys for encrypted drives.
-* **Future Scope (not built in this MVP):** Autopsy / Sleuth Kit automated ingestion, Velociraptor integration, dedicated CLI PDF export, encrypted evidence partition, machine learning classification, and Linux/macOS targets.
+* **Future Scope (not built in this MVP):** Autopsy / Sleuth Kit automated ingestion, Velociraptor integration, encrypted evidence partition, machine learning classification, and Linux/macOS targets.

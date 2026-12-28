@@ -49,11 +49,15 @@ def write_manifest(case_dir, name="manifest.sha256"):
 
 
 def write_report_hash(case_dir):
-    # Hash report/report.html into report/report.sha256 (report is built before the manifest).
-    rep = os.path.join(case_dir, "report", "report.html")
-    if os.path.exists(rep):
+    # Hash report/report.html and report/report.pdf into report/report.sha256.
+    lines = []
+    for name in ("report.html", "report.pdf"):
+        rep = os.path.join(case_dir, "report", name)
+        if os.path.exists(rep):
+            lines.append(f"{sha256_file(rep)} {name}")
+    if lines:
         with open(os.path.join(case_dir, "report", "report.sha256"), "w", encoding="utf-8") as f:
-            f.write(sha256_file(rep) + " report.html\n")
+            f.write("\n".join(lines) + "\n")
 
 
 def verify_manifest(case_dir, name="manifest.sha256"):
@@ -79,18 +83,23 @@ def verify_manifest(case_dir, name="manifest.sha256"):
                 continue
             full = os.path.join(root, fn)
             rel = os.path.relpath(full, case_dir).replace("\\", "/")
-            if rel in ("report/report.html", "report/report.sha256") or rel in expected:
+            if rel in ("report/report.html", "report/report.pdf", "report/report.sha256") or rel in expected:
                 continue
             bad.append(rel)
 
     # The report is created after the manifest, so it is protected by its own small hash file.
-    rep = os.path.join(case_dir, "report", "report.html")
     rep_hash = os.path.join(case_dir, "report", "report.sha256")
     if os.path.exists(rep_hash):
         with open(rep_hash, encoding="utf-8") as f:
-            want = f.read().strip().split(" ", 1)[0]
-        if not os.path.exists(rep) or sha256_file(rep) != want:
-            bad.append("report/report.html")
+            for line in f:
+                line = line.strip()
+                if not line or " " not in line:
+                    continue
+                want, rname = line.split(" ", 1)
+                rep = os.path.join(case_dir, "report", rname)
+                rel_rep = f"report/{rname}"
+                if (not os.path.exists(rep) or sha256_file(rep) != want) and rel_rep not in bad:
+                    bad.append(rel_rep)
     return bad  # empty list means everything is intact
 
 

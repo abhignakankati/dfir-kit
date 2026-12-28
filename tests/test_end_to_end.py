@@ -85,6 +85,7 @@ def test_full_six_attack_pipeline_and_tamper_detection(tmp_path, monkeypatch):
 
     # Verify manifest passes, then flip 1 byte and verify tampering is caught.
     assert hash_cli([case_dir]) == 0
+    assert (tmp_path / "Case_INFECTED_E2E" / "report" / "report.pdf").exists()
     log_file = tmp_path / "Case_INFECTED_E2E" / "logs" / "collection.log"
     log_file.write_text(log_file.read_text(encoding="utf-8") + "X", encoding="utf-8")
     assert hash_cli([case_dir]) == 1

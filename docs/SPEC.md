@@ -8,7 +8,7 @@ Case_<ID>/
   artifacts/        KAPE output: event logs, registry hives, browser files
   volatile/         processes.txt, connections.txt, services.txt, ...
   findings/         yara.json, events.json, persistence.json, timeline.json
-  report/           report.html
+  report/           report.html, report.pdf, report.sha256
   logs/             collection.log, custody.json
   manifest.sha256
 ```
@@ -48,7 +48,7 @@ All detection modules (`yara_scan.py`, `evtx_parser.py`, `persistence.py`) must 
 | `evtx_parser.py` | P2 | `scan_event_logs(case_dir)` | `findings/events.json` |
 | `persistence.py` | P2 | `scan_persistence(case_dir)` | `findings/persistence.json` |
 | `timeline.py` | P1 | `build_timeline(case_dir)` | `findings/timeline.json` |
-| `report.py` | P1 | `build_report(case_dir, case_info)` | `report/report.html` |
+| `report.py` | P1 | `build_report(case_dir, case_info)` | `report/report.html`, `report/report.pdf` |
 | `linux_collect.sh` | P2 | run on live Linux | copies files into Case folder layout |
 
 ## 4. Coding Rules

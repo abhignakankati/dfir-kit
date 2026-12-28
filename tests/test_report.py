@@ -1,6 +1,9 @@
 import json
+import re
+import zlib
 
 from modules.hashing import write_manifest
+from modules.pdf_report import build_pdf_report
 from modules.report import build_report, compute_overall_severity
 
 
@@ -105,4 +108,101 @@ def test_build_report_explicit_arguments(tmp_path):
     html = open(out, encoding="utf-8").read()
     assert "EXPLICIT_01" in html
     assert "Overall Severity: Medium" in html
-    assert "0123456789abcdef" in html    
+    assert "0123456789abcdef" in html
+
+
+def _extract_pdf_text(pdf_bytes):
+    # Decompress FlateDecode streams in our generated PDF for content assertions.
+    chunks = []
+    for match in re.finditer(rb"stream\n(.*?)\nendstream", pdf_bytes, flags=re.DOTALL):
+        chunks.append(zlib.decompress(match.group(1)).decode("cp1252", errors="replace"))
+    return "\n".join(chunks)
+
+
+def test_build_report_creates_valid_pdf_with_findings(tmp_path):
+    # Verify build_report also generates a valid, searchable multi-section report/report.pdf.
+    findings_dir = tmp_path / "findings"
+    logs_dir = tmp_path / "logs"
+    findings_dir.mkdir()
+    logs_dir.mkdir()
+
+    (logs_dir / "custody.json").write_text(
+        json.dumps([
+            {
+                "time": "2026-12-28T10:00:00Z",
+                "step": "phase_1_identify",
+                "tool": "os_detect",
+                "status": "ok",
+                "detail": "Admin verified",
+            }
+        ]),
+        encoding="utf-8",
+    )
+    (findings_dir / "events.json").write_text(
+        json.dumps([
+            {
+                "id": "EVTX-0001",
+                "source": "evtx",
+                "timestamp": "2026-12-28T10:01:00Z",
+                "severity": "Critical",
+                "title": "Audit log cleared (Event 1102)",
+                "description": "Security log cleared via wevtutil.exe (test \\ slashes)",
+                "artifact_path": "artifacts/C/Windows/System32/winevt/Logs/Security.evtx",
+            }
+        ]),
+        encoding="utf-8",
+    )
+    write_manifest(str(tmp_path))
+
+    html_path = build_report(
+        str(tmp_path),
+        {"case_id": "PDF_01", "tool_version": "v0.9", "mode_note": "Mode B offline disk"},
+    )
+    pdf_path = tmp_path / "report" / "report.pdf"
+    assert html_path.endswith("report.html")
+    assert pdf_path.exists()
+
+    raw = pdf_path.read_bytes()
+    assert raw.startswith(b"%PDF-1.4")
+    assert raw.rstrip().endswith(b"%%EOF")
+    assert b"xref" in raw
+
+    text = _extract_pdf_text(raw)
+    assert "PDF_01" in text
+    assert "OVERALL SEVERITY: CRITICAL" in text
+    assert "Audit log cleared" in text
+    assert "Mode B offline disk" in text
+    assert "Admin verified" in text
+    assert "Page 1 of " in text
+
+
+def test_pdf_report_paginates_long_findings_and_handles_unicode(tmp_path):
+    # Verify build_pdf_report paginates cleanly across multiple pages and handles Unicode/parens.
+    many_findings = [
+        {
+            "id": f"EVTX-{i:04d}",
+            "source": "evtx",
+            "timestamp": f"2026-12-28T10:{i % 60:02d}:00Z",
+            "severity": "High" if i % 2 == 0 else "Medium",
+            "title": f"Finding #{i} — café (test)",
+            "description": f"Path C:\\Users\\test\\file_{i}.exe with long detail " + ("x" * 60),
+            "artifact_path": f"artifacts/C/Windows/System32/item_{i}.evtx",
+        }
+        for i in range(1, 35)
+    ]
+    pdf_path = build_pdf_report(
+        str(tmp_path),
+        {"case_id": "MULTI_01", "generated_at": "2026-12-28T11:00:00Z", "overall_severity": "High"},
+        findings=many_findings,
+        timeline=many_findings,
+        manifest_lines=[{"path": "logs/collection.log", "sha256": "a" * 64}],
+        custody=[],
+        severity_counts={"Critical": 0, "High": 17, "Medium": 17, "Low": 0},
+        actions=["Disconnect host from network."],
+    )
+    raw = open(pdf_path, "rb").read()
+    assert b"/Count 1 " not in raw
+    text = _extract_pdf_text(raw)
+    assert "Page 2 of " in text
+    assert "Finding #34" in text
+    assert "Disconnect host from network." in text

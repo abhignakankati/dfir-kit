@@ -14,6 +14,7 @@ from modules.findings import (
     sort_by_severity,
     summarize_severities,
 )
+from modules.pdf_report import build_pdf_report
 
 
 def _default_template_dir():
@@ -138,4 +139,14 @@ def build_report(
     out_path = os.path.join(out_dir, "report.html")
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html)
+    build_pdf_report(
+        case_dir,
+        info,
+        findings=findings,
+        timeline=timeline,
+        manifest_lines=manifest_lines,
+        custody=custody,
+        severity_counts=severity_counts,
+        actions=actions,
+    )
     return out_path

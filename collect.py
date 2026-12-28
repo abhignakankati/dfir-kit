@@ -72,13 +72,67 @@ def setup_logger(case_dir):
     )
 
 
-def _load_step(module_name, func_name):
-    # Import and return a phase callable, or None if the module/dependency is unavailable.
-    try:
+# Explicit module names keep optional imports visible to PyInstaller.
+# Import lazily so a missing optional dependency does not prevent other phases.
+PHASE_MODULES = (
+    ("modules.memory", "capture_memory"),
+    ("modules.volatile_data", "collect_volatile"),
+    ("modules.artifacts", "collect_kape"),
+    ("modules.yara_scan", "scan_folder"),
+    ("modules.evtx_parser", "scan_event_logs"),
+    ("modules.persistence", "scan_persistence"),
+)
+
+
+def _import_phase_module(module_name):
+    if module_name == "modules.memory":
+        import modules.memory as mod
+    elif module_name == "modules.volatile_data":
+        import modules.volatile_data as mod
+    elif module_name == "modules.artifacts":
+        import modules.artifacts as mod
+    elif module_name == "modules.yara_scan":
+        import modules.yara_scan as mod
+    elif module_name == "modules.evtx_parser":
+        import modules.evtx_parser as mod
+    elif module_name == "modules.persistence":
+        import modules.persistence as mod
+    else:
         mod = importlib.import_module(module_name)
-        return getattr(mod, func_name)
-    except (ImportError, AttributeError):
+    return mod
+
+
+def _load_step(module_name, func_name):
+    # Log the real import failure, including the missing dependency or DLL.
+    try:
+        mod = _import_phase_module(module_name)
+        fn = getattr(mod, func_name)
+        if not callable(fn):
+            raise TypeError(f"{module_name}.{func_name} is not callable")
+        return fn
+    except Exception as exc:
+        logging.exception("Unable to load %s.%s: %s", module_name, func_name, exc)
         return None
+
+
+def check_modules():
+    # Diagnostic only: imports modules, but does not start collection or create a case.
+    print(f"Python: {sys.version.split()[0]}")
+    print(f"Application directory: {APP_DIR}")
+    print(f"Packaged executable: {getattr(sys, 'frozen', False)}")
+    print("Checking collection and analysis modules...")
+    passed = 0
+    for module_name, func_name in PHASE_MODULES:
+        fn = _load_step(module_name, func_name)
+        if fn is None:
+            print(f"[FAIL] {module_name}.{func_name}", flush=True)
+        else:
+            print(f"[OK]   {module_name}.{func_name}", flush=True)
+            passed += 1
+    total = len(PHASE_MODULES)
+    print(f"Module imports: {passed}/{total} passed.")
+    print("No forensic collection was performed.")
+    return passed == total
 
 
 def _run_step(case_dir, step, tool, fn, *args):
@@ -242,6 +296,8 @@ def parse_args(argv=None):
     # Parse optional CLI arguments such as --case-id, --mode-b, and --scan-dir.
     parser = argparse.ArgumentParser(description="Portable DFIR Kit Live Collector (Mode A)")
     parser.add_argument("--case-id", help="Case identifier (prompted if omitted)")
+    parser.add_argument("--check-modules", action="store_true",
+                        help="Check optional module imports without collecting evidence")
     parser.add_argument("--scan-dir", action="append", default=[],
                         help="Extra folder for YARA scan (e.g. C:\\TestLab)")
     parser.add_argument("--mode-b", action="store_true",
@@ -253,6 +309,8 @@ def parse_args(argv=None):
 def main(argv=None):
     # Prompt for a case ID (or read --case-id), initialize case folder, and run pipeline.
     args = parse_args(argv)
+    if args.check_modules:
+        sys.exit(0 if check_modules() else 1)
     run_cfg = dict(CONFIG)
     if args.scan_dir:
         run_cfg["scan_dirs"] = args.scan_dir

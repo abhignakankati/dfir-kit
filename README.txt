@@ -21,6 +21,7 @@ STEPS
 WHERE TO FIND RESULTS
 - Open the new Case_<ID> folder on THIS USB drive:
     Case_<ID>\report\report.html     <- Open in any browser
+    Case_<ID>\report\report.pdf      <- Printable PDF report for offline analysis
     Case_<ID>\manifest.sha256        <- SHA-256 proof of integrity
     Case_<ID>\logs\custody.json      <- Timestamped chain of custody
 

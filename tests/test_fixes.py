@@ -38,3 +38,13 @@ def test_report_tamper_detected(tmp_path):
     with open(os.path.join(cd, "report", "report.html"), "a") as f:
         f.write("<!-- edited -->")
     assert "report/report.html" in verify_manifest(cd)
+
+
+def test_pdf_report_tamper_detected(tmp_path):
+    cd = _case(tmp_path)
+    cfg = dict(collect.CONFIG)
+    collect.run_phase_yara(cd, cfg)
+    collect._finalize(cd, cfg)
+    with open(os.path.join(cd, "report", "report.pdf"), "ab") as f:
+        f.write(b"%tamper")
+    assert "report/report.pdf" in verify_manifest(cd)
