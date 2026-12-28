@@ -24,6 +24,7 @@ SEV_COLORS = {
     "high": (0.863, 0.149, 0.149),
     "medium": (0.851, 0.467, 0.024),
     "low": (0.145, 0.388, 0.922),
+    "informational": (0.278, 0.333, 0.412),
     "clean": (0.086, 0.639, 0.290),
     "none": (0.086, 0.639, 0.290),
 }
@@ -325,6 +326,8 @@ def build_pdf_report(
     custody=None,
     severity_counts=None,
     actions=None,
+    evtx_channels=None,
+    correlated=None,
 ):
     # Render a multi-page PDF incident triage report to <case_dir>/report/report.pdf.
     info = dict(case_info or {})
@@ -333,6 +336,8 @@ def build_pdf_report(
     manifest_lines = list(manifest_lines or [])
     custody = list(custody or [])
     actions = list(actions or [])
+    evtx_channels = list(evtx_channels or [])
+    correlated = dict(correlated or {})
     overall = str(info.get("overall_severity") or "Clean")
 
     pdf = _PdfCanvas(info.get("case_id", "CASE"))
@@ -536,6 +541,70 @@ def build_pdf_report(
         pdf.text(MARGIN_X + 10, ty, ln, font="F1", size=8.2, color=NOTICE_INK)
         ty -= 11.0
     pdf.y -= lim_h + 6
+
+    # 8. Correlated Activity & MITRE ATT&CK Summary
+    groups = correlated.get("groups") or []
+    attack_summary = correlated.get("attack_summary") or []
+    if groups or attack_summary:
+        pdf.section_heading("8. Correlated Activity & MITRE ATT&CK Mapping")
+        if groups:
+            g_cols = [
+                {"title": "Status", "width": 100.0, "bold": True},
+                {"title": "Severity", "width": 60.0},
+                {"title": "Entity", "width": 165.28, "mono": True},
+                {"title": "Sources", "width": 95.0},
+                {"title": "Findings", "width": 95.0, "mono": True},
+            ]
+            g_rows = [
+                [
+                    str(g.get("status", "-")),
+                    {"text": str(g.get("severity", "Low")), "badge": True},
+                    str(g.get("correlation_key", "-")),
+                    ", ".join(g.get("sources") or []),
+                    ", ".join(g.get("finding_ids") or []),
+                ]
+                for g in groups[:30]
+            ]
+            pdf.draw_table(g_cols, g_rows)
+        if attack_summary:
+            a_cols = [
+                {"title": "Technique", "width": 225.28, "mono": True},
+                {"title": "Tactic", "width": 130.0},
+                {"title": "Basis", "width": 80.0},
+                {"title": "Count", "width": 80.0},
+            ]
+            a_rows = [
+                [
+                    f"{a.get('technique_id', '-')} - {a.get('name', '-')}",
+                    str(a.get("tactic", "-")),
+                    str(a.get("mapping_basis", "-")),
+                    str(len(a.get("finding_ids") or [])),
+                ]
+                for a in attack_summary
+            ]
+            pdf.draw_table(a_cols, a_rows)
+
+    # 9. EVTX Log Channels Scanned
+    if evtx_channels:
+        pdf.section_heading(f"9. EVTX Log Channels Scanned ({len(evtx_channels)})")
+        ch_cols = [
+            {"title": "Channel / File", "width": 245.28, "mono": True},
+            {"title": "Status", "width": 60.0},
+            {"title": "Records", "width": 65.0},
+            {"title": "Catalog Hits", "width": 70.0},
+            {"title": "Crit/Err/Warn", "width": 75.0, "mono": True},
+        ]
+        ch_rows = []
+        for ch in evtx_channels:
+            lc = ch.get("level_counts") or {}
+            ch_rows.append([
+                str(ch.get("channel") or ch.get("file") or "-"),
+                str(ch.get("status") or "ok"),
+                str(ch.get("total_records") or 0),
+                str(ch.get("catalog_hits") or 0),
+                f"{lc.get('Critical', 0)}/{lc.get('Error', 0)}/{lc.get('Warning', 0)}",
+            ])
+        pdf.draw_table(ch_cols, ch_rows)
 
     out_dir = os.path.join(case_dir, "report")
     os.makedirs(out_dir, exist_ok=True)

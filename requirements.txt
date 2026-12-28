@@ -2,4 +2,5 @@ yara-python
 python-evtx
 python-registry
 jinja2
+pyyaml
 pytest

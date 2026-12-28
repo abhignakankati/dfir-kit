@@ -14,3 +14,4 @@ build/
 dist/
 *.spec
 DFIR_USB/
+rule_validation/.yara_cache/

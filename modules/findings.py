@@ -3,12 +3,13 @@ import json
 import logging
 import os
 
-VALID_SOURCES = {"yara", "evtx", "registry", "volatile"}
+VALID_SOURCES = {"yara", "evtx", "registry", "volatile", "sigma", "ioc"}
 SEVERITY_MAP = {
     "critical": ("Critical", 4),
     "high": ("High", 3),
     "medium": ("Medium", 2),
     "low": ("Low", 1),
+    "informational": ("Informational", 0),
 }
 REQUIRED_FIELDS = ("id", "source", "timestamp", "severity", "title", "description", "artifact_path")
 
@@ -30,17 +31,21 @@ def validate_finding(item):
 
 
 def normalize_finding(item):
-    # Return a normalized finding dict with canonical source and severity casing.
+    # Return a normalized finding dict preserving optional enrichment metadata.
     sev_label, _ = SEVERITY_MAP[str(item["severity"]).strip().lower()]
-    return {
-        "id": str(item["id"]).strip(),
-        "source": str(item["source"]).strip().lower(),
-        "timestamp": "" if item["timestamp"] is None else str(item["timestamp"]).strip(),
-        "severity": sev_label,
-        "title": str(item["title"]).strip(),
-        "description": "" if item["description"] is None else str(item["description"]).strip(),
-        "artifact_path": "" if item["artifact_path"] is None else str(item["artifact_path"]).strip(),
-    }
+    normalized = dict(item)
+    normalized.update(
+        {
+            "id": str(item["id"]).strip(),
+            "source": str(item["source"]).strip().lower(),
+            "timestamp": "" if item["timestamp"] is None else str(item["timestamp"]).strip(),
+            "severity": sev_label,
+            "title": str(item["title"]).strip(),
+            "description": "" if item["description"] is None else str(item["description"]).strip(),
+            "artifact_path": "" if item["artifact_path"] is None else str(item["artifact_path"]).strip(),
+        }
+    )
+    return normalized
 
 
 def load_findings(case_dir):

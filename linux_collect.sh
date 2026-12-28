@@ -113,13 +113,30 @@ WIN="$(find_ci "$SRC" Windows | head -n1)"
 [[ -n "$WIN" ]] || die "No Windows folder found in $SRC."
 SYS32="$(find_ci "$WIN" System32 | head -n1)"
 
-# Event logs
+# Event logs (Windows Logs + Applications and Services Logs)
 LOGS="$(find_ci "$SYS32" winevt | head -n1)"
 [[ -n "$LOGS" ]] && LOGS="$(find_ci "$LOGS" Logs | head -n1)"
 if [[ -n "$LOGS" ]]; then
-  while IFS= read -r f; do copy_file "$f" "$A/Windows/System32/winevt/Logs"; done < <(find_ci "$LOGS" '*.evtx')
+  while IFS= read -r f; do copy_file "$f" "$A/Windows/System32/winevt/Logs"; done < <(find_ci "$LOGS" '*.evtx' 3)
 else
   log "WARNING: event log folder not found"
+fi
+
+# Scheduled tasks XMLs + Prefetch (read-only copy for Mode B persistence/execution checks)
+TASKS_DIR="$(find_ci "$SYS32" Tasks | head -n1)"
+if [[ -n "$TASKS_DIR" ]]; then
+  while IFS= read -r f; do
+    rel_sub="${f#$TASKS_DIR/}"
+    rel_dir="$(dirname "$rel_sub")"
+    dest_t="$A/Windows/System32/Tasks"
+    [[ "$rel_dir" != "." ]] && dest_t="$dest_t/$rel_dir"
+    copy_file "$f" "$dest_t"
+  done < <(find "$TASKS_DIR" -maxdepth 4 -type f 2>/dev/null)
+fi
+
+PF_DIR="$(find_ci "$WIN" Prefetch | head -n1)"
+if [[ -n "$PF_DIR" ]]; then
+  while IFS= read -r f; do copy_file "$f" "$A/Windows/Prefetch"; done < <(find_ci "$PF_DIR" '*.pf')
 fi
 
 # System registry hives (+ transaction logs so dirty hives can be recovered later)

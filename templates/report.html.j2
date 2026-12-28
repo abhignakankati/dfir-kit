@@ -73,6 +73,7 @@
     .sev-high { background: #dc2626; }
     .sev-medium { background: #d97706; }
     .sev-low { background: #2563eb; }
+    .sev-informational { background: #475569; }
     .sev-none, .sev-clean { background: #16a34a; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td {
@@ -129,6 +130,8 @@
         <div class="kv"><div class="label">Machine Name</div><div class="val">{{ case.hostname }}</div></div>
         <div class="kv"><div class="label">Windows Version</div><div class="val">{{ case.os_version }}</div></div>
         <div class="kv"><div class="label">Tool Version</div><div class="val">{{ case.tool_version }}</div></div>
+        {% if case.examiner %}<div class="kv"><div class="label">Examiner</div><div class="val">{{ case.examiner }}</div></div>{% endif %}
+        {% if case.device_id %}<div class="kv"><div class="label">Source Device</div><div class="val">{{ case.device_id }}</div></div>{% endif %}
       </div>
       {% if severity_counts %}
       <div class="pills">
@@ -156,7 +159,10 @@
         <tbody>
           {% for f in findings %}
           <tr>
-            <td><span class="badge sev-{{ (f.severity or 'low') | lower }}">{{ f.severity }}</span></td>
+            <td>
+              <span class="badge sev-{{ (f.severity or 'low') | lower }}">{{ f.severity }}</span>
+              {% if f.confidence %}<br><span class="mono">conf: {{ f.confidence }}</span>{% endif %}
+            </td>
             <td><strong>{{ f.title }}</strong><br><span class="mono">{{ f.id }} ({{ f.source }})</span></td>
             <td>{{ f.description }}</td>
             <td class="mono">{{ f.artifact_path or "-" }}</td>
@@ -283,6 +289,74 @@
       <p class="empty">No custody entries recorded.</p>
       {% endif %}
     </section>
+
+    {% if correlated and (correlated.groups or correlated.attack_summary) %}
+    <section class="section">
+      <h2>8. Correlated Activity &amp; MITRE ATT&amp;CK Mapping</h2>
+      {% if correlated.groups %}
+      <table>
+        <thead><tr><th>Status</th><th>Severity</th><th>Entity</th><th>Sources</th><th>Findings</th></tr></thead>
+        <tbody>
+          {% for g in correlated.groups %}
+          <tr>
+            <td><strong>{{ g.status }}</strong></td>
+            <td><span class="badge sev-{{ g.severity | lower }}">{{ g.severity }}</span></td>
+            <td class="mono">{{ g.correlation_key }}</td>
+            <td>{{ g.sources | join(', ') }}</td>
+            <td class="mono">{{ g.finding_ids | join(', ') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+      {% if correlated.attack_summary %}
+      <h3 style="margin-top:14px;font-size:0.95rem;color:#0f2942;">MITRE ATT&amp;CK Summary</h3>
+      <table>
+        <thead><tr><th>Technique</th><th>Tactic</th><th>Basis</th><th>Evidence Count</th></tr></thead>
+        <tbody>
+          {% for a in correlated.attack_summary %}
+          <tr>
+            <td class="mono">{{ a.technique_id }} - {{ a.name }}</td>
+            <td>{{ a.tactic }}</td>
+            <td>{{ a.mapping_basis }}</td>
+            <td>{{ a.finding_ids | length }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if evtx_channels %}
+    <section class="section">
+      <h2>9. EVTX Log Channels Scanned ({{ evtx_channels | length }})</h2>
+      <table>
+        <thead><tr><th>Channel / File</th><th>Status</th><th>Total Records</th><th>Catalog Hits</th><th>Critical / Error / Warn</th></tr></thead>
+        <tbody>
+          {% for ch in evtx_channels %}
+          <tr>
+            <td class="mono">{{ ch.channel or ch.file }}</td>
+            <td>{{ ch.status or 'ok' }}</td>
+            <td>{{ ch.total_records or 0 }}</td>
+            <td>{{ ch.catalog_hits or 0 }}</td>
+            <td class="mono">{% if ch.level_counts %}{{ ch.level_counts.Critical or 0 }} / {{ ch.level_counts.Error or 0 }} / {{ ch.level_counts.Warning or 0 }}{% else %}-{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endif %}
+
+    {% if rule_coverage and (rule_coverage.yara or rule_coverage.sigma) %}
+    <section class="section">
+      <h2>10. Rule Coverage &amp; Engine Statistics</h2>
+      <div class="grid">
+        {% if rule_coverage.yara %}<div class="kv"><div class="label">YARA Rules Loaded</div><div class="val">{{ rule_coverage.yara.total_rules_loaded or 0 }} rules ({{ rule_coverage.yara.active_executable_files or 0 }} files; {{ rule_coverage.yara.quarantined_files or 0 }} quarantined)</div></div>{% endif %}
+        {% if rule_coverage.sigma %}<div class="kv"><div class="label">SigmaHQ Rules Supported</div><div class="val">{{ rule_coverage.sigma.supported_windows_rules or 0 }} Windows rules ({{ rule_coverage.sigma.total_yaml_files or 0 }} YAML inspected)</div></div>{% endif %}
+      </div>
+    </section>
+    {% endif %}
   </div>
 </body>
 </html>

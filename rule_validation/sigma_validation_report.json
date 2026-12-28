@@ -1,0 +1,95 @@
+{
+  "total_yaml_files": 4561,
+  "yaml_valid_files": 4556,
+  "yaml_invalid_files": 5,
+  "supported_windows_rules": 2789,
+  "unsupported_or_excluded_rules": 1767,
+  "by_directory": {
+    ".github": 14,
+    "deprecated": 174,
+    "other": 1,
+    "regression_data": 476,
+    "rules": 3163,
+    "rules-compliance": 3,
+    "rules-emerging-threats": 475,
+    "rules-placeholder": 25,
+    "rules-threat-hunting": 141,
+    "tests": 2,
+    "unsupported": 87
+  },
+  "supported_by_logsource": {
+    "windows/process_creation/-": 1425,
+    "windows/registry_set/-": 227,
+    "windows/file_event/-": 221,
+    "windows/ps_script/-": 181,
+    "windows/-/security": 167,
+    "windows/image_load/-": 126,
+    "windows/-/system": 74,
+    "windows/network_connection/-": 61,
+    "windows/registry_event/-": 40,
+    "windows/ps_module/-": 34,
+    "windows/-/application": 32,
+    "windows/dns_query/-": 29,
+    "windows/process_access/-": 29,
+    "windows/pipe_created/-": 20,
+    "windows/-/windefend": 17,
+    "windows/create_remote_thread/-": 15,
+    "windows/file_delete/-": 14,
+    "windows/file_access/-": 13,
+    "windows/ps_classic_start/-": 11,
+    "windows/driver_load/-": 10,
+    "windows/registry_delete/-": 10,
+    "windows/-/firewall-as": 9,
+    "windows/-/bits-client": 7,
+    "windows/-/taskscheduler": 4,
+    "windows/-/sysmon": 4,
+    "windows/-/powershell-classic": 3,
+    "windows/registry_add/-": 3,
+    "windows/-/wmi": 2,
+    "windows/-/terminalservices-localsessionmanager": 1
+  },
+  "top_unsupported_reasons": {
+    "Non-active directory 'regression_data'": 476,
+    "Unsupported product 'linux'": 249,
+    "Non-active directory 'deprecated'": 174,
+    "Unsupported product 'none'": 170,
+    "Unsupported product 'azure'": 124,
+    "Non-active directory 'unsupported'": 84,
+    "Unsupported product 'macos'": 75,
+    "Unsupported product 'aws'": 58,
+    "Unsupported product 'gcp'": 26,
+    "Non-active directory 'rules-placeholder'": 25,
+    "Unsupported product 'opencanary'": 24,
+    "Unsupported product 'zeek'": 24,
+    "Unsupported product 'okta'": 23,
+    "Unsupported product 'm365'": 21,
+    "Unsupported product 'rpc_firewall'": 17,
+    "Unsupported product 'cisco'": 17,
+    "Unsupported product 'kubernetes'": 16,
+    "Unsupported product 'github'": 15,
+    "Unsupported product 'bitbucket'": 14,
+    "Non-active directory '.github'": 13
+  },
+  "yaml_invalid": [
+    {
+      "file": "sigma_rules/.github/workflows/sigma-rule-promoter.yml",
+      "error": "Top-level YAML is not a mapping"
+    },
+    {
+      "file": "sigma_rules/other/godmode_sigma_rule.yml",
+      "error": "expected a single document in the stream\n  in \"<unicode string>\", line 16, column 1:\n    title: Godmode Sigma Rule\n    ^\nbut found another document\n  in \"<unicode string>\", line 25, column 1:\n    ---\n    ^"
+    },
+    {
+      "file": "sigma_rules/unsupported/windows/sysmon_process_reimaging.yml",
+      "error": "expected a single document in the stream\n  in \"<unicode string>\", line 1, column 1:\n    action: global\n    ^\nbut found another document\n  in \"<unicode string>\", line 27, column 1:\n    ---\n    ^"
+    },
+    {
+      "file": "sigma_rules/unsupported/windows/win_apt_apt29_tor.yml",
+      "error": "expected a single document in the stream\n  in \"<unicode string>\", line 1, column 1:\n    action: global\n    ^\nbut found another document\n  in \"<unicode string>\", line 29, column 1:\n    ---\n    ^"
+    },
+    {
+      "file": "sigma_rules/unsupported/windows/win_remote_service.yml",
+      "error": "expected a single document in the stream\n  in \"<unicode string>\", line 1, column 1:\n    action: global\n    ^\nbut found another document\n  in \"<unicode string>\", line 37, column 1:\n    ---\n    ^"
+    }
+  ]
+}

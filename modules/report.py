@@ -97,6 +97,27 @@ def _load_manifest(case_dir):
     return entries
 
 
+def _load_json_dict(path, label):
+    # Safely read a JSON object from path, returning {} if missing or invalid.
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError) as exc:
+        logging.warning("Could not read %s (%s): %s", label, path, exc)
+        return {}
+
+
+def _load_coverage_stats():
+    # Read YARA and Sigma validation/coverage reports if available next to project root.
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    yara_rep = _load_json_dict(os.path.join(root, "rule_validation", "validation_report.json"), "yara validation")
+    sigma_rep = _load_json_dict(os.path.join(root, "rule_validation", "sigma_validation_report.json"), "sigma validation")
+    return {"yara": yara_rep, "sigma": sigma_rep}
+
+
 def build_report(
     case_dir,
     case_info,
@@ -105,12 +126,16 @@ def build_report(
     manifest_lines=None,
     template_dir=None,
 ):
-    # Render report/report.html from Jinja2 template, findings, timeline, custody, and manifest.
+    # Render report/report.html and report/report.pdf from Jinja2 template and case outputs.
     findings = load_findings(case_dir) if findings is None else findings
     findings = sort_by_severity(findings)
     timeline = _load_timeline(case_dir, findings) if timeline is None else timeline
     manifest_lines = _load_manifest(case_dir) if manifest_lines is None else manifest_lines
     custody = _load_json_list(os.path.join(case_dir, "logs", "custody.json"), "custody.json")
+    evtx_channels = _load_json_list(os.path.join(case_dir, "findings", "evtx_channels.json"), "evtx_channels.json")
+    correlated = _load_json_dict(os.path.join(case_dir, "findings", "correlated.json"), "correlated.json")
+    case_meta = _load_json_dict(os.path.join(case_dir, "logs", "case_meta.json"), "case_meta.json")
+    rule_coverage = _load_coverage_stats()
     severity_counts = summarize_severities(findings)
     actions = build_recommended_actions(findings)
 
@@ -119,8 +144,10 @@ def build_report(
     info.setdefault("generated_at", datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     info.setdefault("hostname", socket.gethostname())
     info.setdefault("os_version", platform.platform())
-    info.setdefault("tool_version", "v0.5")
+    info.setdefault("tool_version", "v1.0-dev")
     info.setdefault("overall_severity", severity_counts["overall"])
+    info.setdefault("examiner", case_meta.get("examiner", "Unspecified"))
+    info.setdefault("device_id", case_meta.get("device_id", ""))
 
     tpl_dir = template_dir or _default_template_dir()
     env = Environment(loader=FileSystemLoader(tpl_dir), autoescape=True)
@@ -132,6 +159,10 @@ def build_report(
         custody=custody,
         severity_counts=severity_counts,
         actions=actions,
+        evtx_channels=evtx_channels,
+        correlated=correlated,
+        case_meta=case_meta,
+        rule_coverage=rule_coverage,
     )
 
     out_dir = os.path.join(case_dir, "report")
@@ -148,5 +179,7 @@ def build_report(
         custody=custody,
         severity_counts=severity_counts,
         actions=actions,
+        evtx_channels=evtx_channels,
+        correlated=correlated,
     )
     return out_path

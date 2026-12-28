@@ -1,0 +1,929 @@
+[
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_adware.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_AliPay_smsStealer.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Amtrckr_20160519.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_ASSDdeveloper.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_AVITOMMS.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Backdoor.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Backdoor_script.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_BadMirror.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Banker_Acecard.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_BatteryBot_ClickFraud.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Clicker_G.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Copy9.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_DeathRing.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Dectus_rswm.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Dendroid_RAT.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Dogspectus.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_FakeApps.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_FakeBank_Fanta.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Finspy.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_generic_adware.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_generic_smsfraud.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Godless.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_HackintTeam_Implant.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Libyan_Scorpions.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_malware_Advertising.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_malware_banker.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_malware_ChinesePorn.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_malware_Dropper.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_malware_Fake_MosKow.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_malware_HackingTeam.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Malware_Ramsonware.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_malware_SMSsender.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Malware_Tinhvan.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Malware_Towelroot.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_malware_xbot007.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_MalwareCertificates.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_mapin.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Marcher_2.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_MazarBot_z.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Metasploit.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Metasploit_Payload.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_OmniRat.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Overlayer.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Pink_Locker.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Polish_Bankbot.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_pornClicker.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_RuMMS.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_SandroRat.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_sk_bankTr.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_SlemBunk.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_SMSFraud.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_SpyAgent.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Spynet.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_SpyNote.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Spywaller.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Switcher.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Tachi.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Tempting_Cedar_Spyware.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Tordow.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Triada_Banking.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Trojan_Dendroid.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_Trojan_Droidjack.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_VikingOrder.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Android/Android_VirusPolicia.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/bank_rule.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/deprecated/Malware/MALW_Retefe.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_deprecated",
+    "reason": "Upstream deprecated community rule directory",
+    "error": "Upstream deprecated community rule directory",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/malware/APT_Shamoon_StoneDrill.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\community\\malware\\APT_Shamoon_StoneDrill.yar(25): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/malware/MALW_AZORULT.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "unsupported_module_androguard_cuckoo",
+    "reason": "Requires cuckoo/androguard/magic module not compiled in yara-python",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\community\\malware\\MALW_AZORULT.yar(23): invalid field name \"sync\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/utils/base64.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_utility_helper",
+    "reason": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "error": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/utils/domain.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_utility_helper",
+    "reason": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "error": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/utils/ip.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_utility_helper",
+    "reason": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "error": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/utils/magic.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_utility_helper",
+    "reason": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "error": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/utils/suspicious_strings.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_utility_helper",
+    "reason": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "error": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/utils/url.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_utility_helper",
+    "reason": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "error": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/community/utils/virustotal.yar",
+    "source": "community",
+    "status": "quarantined",
+    "category": "excluded_utility_helper",
+    "reason": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "error": "Disabled community/utils helper rule (not included in community index.yar; e.g. broad regex matchers)",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/inquest/GlowSpark_Downloader.rule",
+    "source": "inquest",
+    "status": "quarantined",
+    "category": "upstream_syntax_error",
+    "reason": "Malformed string/syntax in upstream rule file",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\inquest\\GlowSpark_Downloader.rule(15): unterminated string",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/inquest/labs.inquest.net/excel40_hunter.rule",
+    "source": "inquest",
+    "status": "quarantined",
+    "category": "unsupported_inquest_dfi_externals",
+    "reason": "Requires InQuest DFI platform external variables (new_file/positives/tags)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\inquest\\labs.inquest.net\\excel40_hunter.rule(26): undefined identifier \"new_file\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/inquest/labs.inquest.net/macro_hunter.rule",
+    "source": "inquest",
+    "status": "quarantined",
+    "category": "unsupported_inquest_dfi_externals",
+    "reason": "Requires InQuest DFI platform external variables (new_file/positives/tags)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\inquest\\labs.inquest.net\\macro_hunter.rule(9): undefined identifier \"new_file\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/inquest/labs.inquest.net/maldoc_hunter.rule",
+    "source": "inquest",
+    "status": "quarantined",
+    "category": "unsupported_inquest_dfi_externals",
+    "reason": "Requires InQuest DFI platform external variables (new_file/positives/tags)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\inquest\\labs.inquest.net\\maldoc_hunter.rule(17): undefined identifier \"new_file\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/inquest/labs.inquest.net/malfash_hunter.rule",
+    "source": "inquest",
+    "status": "quarantined",
+    "category": "unsupported_inquest_dfi_externals",
+    "reason": "Requires InQuest DFI platform external variables (new_file/positives/tags)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\inquest\\labs.inquest.net\\malfash_hunter.rule(9): undefined identifier \"new_file\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/inquest/labs.inquest.net/maljar_hunter.rule",
+    "source": "inquest",
+    "status": "quarantined",
+    "category": "unsupported_inquest_dfi_externals",
+    "reason": "Requires InQuest DFI platform external variables (new_file/positives/tags)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\inquest\\labs.inquest.net\\maljar_hunter.rule(5): undefined identifier \"new_file\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/inquest/labs.inquest.net/malpdf_hunter.rule",
+    "source": "inquest",
+    "status": "quarantined",
+    "category": "unsupported_inquest_dfi_externals",
+    "reason": "Requires InQuest DFI platform external variables (new_file/positives/tags)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\inquest\\labs.inquest.net\\malpdf_hunter.rule(7): undefined identifier \"new_file\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/inquest/labs.inquest.net/miscellaneous.rule",
+    "source": "inquest",
+    "status": "quarantined",
+    "category": "unsupported_inquest_dfi_externals",
+    "reason": "Requires InQuest DFI platform external variables (new_file/positives/tags)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\inquest\\labs.inquest.net\\miscellaneous.rule(18): undefined identifier \"new_file\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/inquest/labs.inquest.net/pdfjs_hunter.rule",
+    "source": "inquest",
+    "status": "quarantined",
+    "category": "unsupported_inquest_dfi_externals",
+    "reason": "Requires InQuest DFI platform external variables (new_file/positives/tags)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\inquest\\labs.inquest.net\\pdfjs_hunter.rule(7): undefined identifier \"new_file\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/inquest/labs.inquest.net/phish_hunter.rule",
+    "source": "inquest",
+    "status": "quarantined",
+    "category": "unsupported_inquest_dfi_externals",
+    "reason": "Requires InQuest DFI platform external variables (new_file/positives/tags)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\inquest\\labs.inquest.net\\phish_hunter.rule(7): undefined identifier \"new_file\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/inquest/labs.inquest.net/rtf_hunter.rule",
+    "source": "inquest",
+    "status": "quarantined",
+    "category": "unsupported_inquest_dfi_externals",
+    "reason": "Requires InQuest DFI platform external variables (new_file/positives/tags)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\inquest\\labs.inquest.net\\rtf_hunter.rule(7): undefined identifier \"new_file\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/inquest/Signed_Executable_With_Custom_Elliptic_Curve_Parameters.rule",
+    "source": "inquest",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\inquest\\Signed_Executable_With_Custom_Elliptic_Curve_Parameters.rule(33): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/apt_apt17_mal_sep17.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\apt_apt17_mal_sep17.yar(74): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/apt_apt27_hyperbro.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\apt_apt27_hyperbro.yar(30): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/apt_apt41.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\apt_apt41.yar(212): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/apt_babyshark.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\apt_babyshark.yar(22): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/apt_turla_gazer.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\apt_turla_gazer.yar(20): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/gen_anydesk_compromised_cert_feb23.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\gen_anydesk_compromised_cert_feb23.yar(68): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/gen_gcti_sliver.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\gen_gcti_sliver.yar(182): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/gen_google_anomaly.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\gen_google_anomaly.yar(21): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/gen_icon_anomalies.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\gen_icon_anomalies.yar(67): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/gen_imphash_detection.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\gen_imphash_detection.yar(328): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/gen_nvidia_leaked_cert.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\gen_nvidia_leaked_cert.yar(16): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/gen_sign_anomalies.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\gen_sign_anomalies.yar(24): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/gen_susp_indicators.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\gen_susp_indicators.yar(21): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/gen_susp_xor.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\gen_susp_xor.yar(42): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/gen_unsigned_thor.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\gen_unsigned_thor.yar(21): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  },
+  {
+    "file": "yara_rules/signature_base/yara/thor_inverse_matches.yar",
+    "source": "signature_base",
+    "status": "quarantined",
+    "category": "unsupported_pe_authenticode",
+    "reason": "Requires Authenticode pe.number_of_signatures (not enabled in this yara-python build)",
+    "error": "C:\\Users\\james\\dfir-kit\\yara_rules\\signature_base\\yara\\thor_inverse_matches.yar(561): invalid field name \"number_of_signatures\"",
+    "can_revalidate": true
+  }
+]

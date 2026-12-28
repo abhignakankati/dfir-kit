@@ -1,11 +1,13 @@
 import argparse
 import importlib
+import json
 import logging
 import os
 import re
 import sys
 from datetime import datetime, timezone
 
+from modules.correlate import build_correlations
 from modules.custody import log_step
 from modules.hashing import write_manifest, write_report_hash
 from modules.os_detect import check_environment
@@ -22,7 +24,8 @@ CONFIG = {
     "winpmem": os.path.join(APP_DIR, "tools", "winpmem", "winpmem.exe"),
     "kape": os.path.join(APP_DIR, "tools", "kape", "kape.exe"),
     "yara_rules": os.path.join(APP_DIR, "yara_rules"),
-    "tool_version": "v0.9-dev",
+    "ioc_dir": os.path.join(APP_DIR, "iocs"),
+    "tool_version": "v1.0-dev",
 }
 
 
@@ -80,7 +83,11 @@ PHASE_MODULES = (
     ("modules.artifacts", "collect_kape"),
     ("modules.yara_scan", "scan_folder"),
     ("modules.evtx_parser", "scan_event_logs"),
+    ("modules.sigma_scan", "scan_sigma_logs"),
     ("modules.persistence", "scan_persistence"),
+    ("modules.ioc_scan", "scan_iocs"),
+    ("modules.correlate", "build_correlations"),
+    ("modules.pdf_report", "build_pdf_report"),
 )
 
 
@@ -95,8 +102,16 @@ def _import_phase_module(module_name):
         import modules.yara_scan as mod
     elif module_name == "modules.evtx_parser":
         import modules.evtx_parser as mod
+    elif module_name == "modules.sigma_scan":
+        import modules.sigma_scan as mod
     elif module_name == "modules.persistence":
         import modules.persistence as mod
+    elif module_name == "modules.ioc_scan":
+        import modules.ioc_scan as mod
+    elif module_name == "modules.correlate":
+        import modules.correlate as mod
+    elif module_name == "modules.pdf_report":
+        import modules.pdf_report as mod
     else:
         mod = importlib.import_module(module_name)
     return mod
@@ -135,17 +150,43 @@ def check_modules():
     return passed == total
 
 
+def _update_case_meta(case_dir, updates):
+    # Persist structured case provenance and per-stage statuses in logs/case_meta.json.
+    meta_path = os.path.join(case_dir, "logs", "case_meta.json")
+    os.makedirs(os.path.dirname(meta_path), exist_ok=True)
+    data = {}
+    if os.path.exists(meta_path):
+        try:
+            with open(meta_path, encoding="utf-8") as f:
+                loaded = json.load(f)
+            if isinstance(loaded, dict):
+                data = loaded
+        except Exception:
+            pass
+    stages = dict(data.get("stages") or {})
+    if "stages" in updates:
+        stages.update(updates["stages"])
+    data.update(updates)
+    if stages:
+        data["stages"] = stages
+    with open(meta_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    return data
+
+
 def _run_step(case_dir, step, tool, fn, *args):
     # Execute a phase function inside try/except and record outcome in custody.json.
     try:
         result = fn(*args)
         detail = str(result) if result is not None else "completed"
         log_step(case_dir, step, tool, "ok", detail)
+        _update_case_meta(case_dir, {"stages": {step: "completed"}})
         logging.info("Completed %s (%s)", step, tool)
         return True
     except Exception as exc:
         logging.exception("Phase %s (%s) failed: %s", step, tool, exc)
         log_step(case_dir, step, tool, "error", str(exc))
+        _update_case_meta(case_dir, {"stages": {step: "failed"}})
         return False
 
 
@@ -155,22 +196,25 @@ def _run_tool_phase(case_dir, step, tool, module_name, func_name, bin_path):
     if fn is None:
         logging.warning("%s not available yet; skipping %s.", module_name, step)
         log_step(case_dir, step, tool, "skipped", f"{module_name} not ready")
+        _update_case_meta(case_dir, {"stages": {step: "skipped"}})
         return False
     if not os.path.exists(bin_path):
         logging.warning("%s binary missing at %s; skipping %s.", tool, bin_path, step)
         log_step(case_dir, step, tool, "skipped", f"missing {bin_path}")
+        _update_case_meta(case_dir, {"stages": {step: "skipped"}})
         return False
     return _run_step(case_dir, step, tool, fn, case_dir, bin_path)
 
 
-def _run_case_phase(case_dir, step, tool, module_name, func_name):
-    # Run a module function that takes only case_dir if available.
+def _run_case_phase(case_dir, step, tool, module_name, func_name, *extra_args):
+    # Run a module function that takes case_dir (plus optional args) if available.
     fn = _load_step(module_name, func_name)
     if fn is None:
         logging.warning("%s.%s not available yet; skipping %s.", module_name, func_name, step)
         log_step(case_dir, step, tool, "skipped", f"{func_name} not ready")
+        _update_case_meta(case_dir, {"stages": {step: "skipped"}})
         return False
-    return _run_step(case_dir, step, tool, fn, case_dir)
+    return _run_step(case_dir, step, tool, fn, case_dir, *extra_args)
 
 
 def run_phase_yara(case_dir, cfg):
@@ -222,9 +266,22 @@ def run_phase_yara(case_dir, cfg):
 
 def run_pipeline(case_dir, cfg):
     # Run the DFIR collection and analysis phases in order of volatility.
+    started_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    _update_case_meta(
+        case_dir,
+        {
+            "mode": "Mode A (Live Windows Collection & Analysis)",
+            "examiner": cfg.get("examiner", "Unspecified"),
+            "device_id": cfg.get("device_id", ""),
+            "started_at_utc": started_at,
+            "tool_version": cfg.get("tool_version", "v1.0-dev"),
+        },
+    )
+
     logging.info("[1/6] Identifying system environment...")
     check_environment(case_dir)
     log_step(case_dir, "phase_1_identify", "os_detect", "ok", "Environment verified")
+    _update_case_meta(case_dir, {"stages": {"phase_1_identify": "completed"}})
 
     logging.info("[2/6] Capturing physical memory (WinPmem)...")
     winpmem_bin = resolve_winpmem(cfg["winpmem"])
@@ -236,24 +293,41 @@ def run_pipeline(case_dir, cfg):
     logging.info("[4/6] Collecting disk artifacts (KAPE)...")
     _run_tool_phase(case_dir, "phase_4_artifacts", "kape", "modules.artifacts", "collect_kape", cfg["kape"])
 
-    logging.info("[5/6] Running detection (YARA, EVTX, Persistence)...")
+    logging.info("[5/6] Running detection (YARA, EVTX, Sigma, Persistence, IOC)...")
     run_phase_yara(case_dir, cfg)
     _run_case_phase(case_dir, "phase_5_evtx", "evtx_parser", "modules.evtx_parser", "scan_event_logs")
+    _run_case_phase(case_dir, "phase_5_sigma", "sigma_scan", "modules.sigma_scan", "scan_sigma_logs")
     _run_case_phase(case_dir, "phase_5_persistence", "persistence", "modules.persistence", "scan_persistence")
+    if os.path.isdir(cfg.get("ioc_dir", "")):
+        _run_case_phase(case_dir, "phase_5_ioc", "ioc_scan", "modules.ioc_scan", "scan_iocs", cfg["ioc_dir"])
+    else:
+        _update_case_meta(case_dir, {"stages": {"phase_5_ioc": "not_applicable"}})
+
+    mem_fn = _load_step("modules.memory", "analyze_memory_dump")
+    if mem_fn is not None and os.path.isdir(os.path.join(case_dir, "memory")) and os.listdir(os.path.join(case_dir, "memory")):
+        mem_status = mem_fn(case_dir)
+        _update_case_meta(case_dir, {"stages": {"phase_5_volatility": "completed" if mem_status.get("available") else "skipped"}})
 
     _finalize(case_dir, cfg)
 
 
 def _finalize(case_dir, cfg, extra_info=None):
-    # Build timeline, write the SHA-256 manifest, and generate the HTML report.
-    logging.info("[6/6] Building timeline, hashing evidence, and generating HTML report...")
+    # Build timeline, correlate findings, write SHA-256 manifest, and generate HTML + PDF reports.
+    logging.info("[6/6] Building timeline, hashing evidence, and generating HTML/PDF reports...")
     _run_step(case_dir, "phase_6_timeline", "timeline", build_timeline, case_dir)
+    _run_step(case_dir, "phase_6_correlate", "correlate", build_correlations, case_dir)
+    finished_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    meta = _update_case_meta(case_dir, {"finished_at_utc": finished_at})
+
     logging.info("Finalizing custody log and writing SHA-256 manifest...")
     case_id = os.path.basename(os.path.abspath(case_dir)).removeprefix("Case_")
     case_info = {
         "case_id": case_id,
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "tool_version": cfg.get("tool_version", "v0.5-dev"),
+        "generated_at": finished_at,
+        "started_at": meta.get("started_at_utc", ""),
+        "examiner": cfg.get("examiner") or meta.get("examiner", "Unspecified"),
+        "device_id": cfg.get("device_id") or meta.get("device_id", ""),
+        "tool_version": cfg.get("tool_version", "v1.0-dev"),
     }
     case_info.update(extra_info or {})
     report_path, report_err = None, None
@@ -270,16 +344,38 @@ def _finalize(case_dir, cfg, extra_info=None):
     if report_err:
         print(f"\nCase hashed ({count} file(s)), but report generation failed: {report_err}")
     else:
-        print(f"\nDone! Case saved to {case_dir} ({count} file(s) hashed). Report: {report_path}")
+        pdf_path = os.path.join(os.path.dirname(report_path), "report.pdf")
+        print(f"\nDone! Case saved to {case_dir} ({count} file(s) hashed). Reports: {report_path} | {pdf_path}")
 
 
 def run_pipeline_mode_b(case_dir, cfg):
     # Mode B: run detection on files already copied by linux_collect.sh (no RAM, no live tools).
+    started_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    _update_case_meta(
+        case_dir,
+        {
+            "mode": "Mode B (Offline Boot/Image Analysis)",
+            "examiner": cfg.get("examiner", "Unspecified"),
+            "device_id": cfg.get("device_id", ""),
+            "started_at_utc": started_at,
+            "tool_version": cfg.get("tool_version", "v1.0-dev"),
+            "stages": {
+                "phase_2_memory": "not_applicable",
+                "phase_3_volatile": "not_applicable",
+            },
+        },
+    )
     log_step(case_dir, "phase_1_identify", "linux_collect", "ok", "Offline disk copied read-only")
-    logging.info("[Mode B] Running detection (YARA, EVTX, Persistence) on copied files...")
+    _update_case_meta(case_dir, {"stages": {"phase_1_identify": "completed"}})
+    logging.info("[Mode B] Running detection (YARA, EVTX, Sigma, Persistence, IOC) on copied files...")
     run_phase_yara(case_dir, cfg)
     _run_case_phase(case_dir, "phase_5_evtx", "evtx_parser", "modules.evtx_parser", "scan_event_logs")
+    _run_case_phase(case_dir, "phase_5_sigma", "sigma_scan", "modules.sigma_scan", "scan_sigma_logs")
     _run_case_phase(case_dir, "phase_5_persistence", "persistence", "modules.persistence", "scan_persistence")
+    if os.path.isdir(cfg.get("ioc_dir", "")):
+        _run_case_phase(case_dir, "phase_5_ioc", "ioc_scan", "modules.ioc_scan", "scan_iocs", cfg["ioc_dir"])
+    else:
+        _update_case_meta(case_dir, {"stages": {"phase_5_ioc": "not_applicable"}})
     _finalize(
         case_dir,
         cfg,
@@ -293,9 +389,12 @@ def run_pipeline_mode_b(case_dir, cfg):
 
 
 def parse_args(argv=None):
-    # Parse optional CLI arguments such as --case-id, --mode-b, and --scan-dir.
+    # Parse optional CLI arguments such as --case-id, --mode-b, --scan-dir, and metadata flags.
     parser = argparse.ArgumentParser(description="Portable DFIR Kit Live Collector (Mode A)")
     parser.add_argument("--case-id", help="Case identifier (prompted if omitted)")
+    parser.add_argument("--examiner", default="", help="Examiner name or ID for custody metadata")
+    parser.add_argument("--device-id", default="", help="Source device or evidence asset identifier")
+    parser.add_argument("--ioc-dir", default="", help="Optional directory of offline IOC files")
     parser.add_argument("--check-modules", action="store_true",
                         help="Check optional module imports without collecting evidence")
     parser.add_argument("--scan-dir", action="append", default=[],
@@ -314,6 +413,12 @@ def main(argv=None):
     run_cfg = dict(CONFIG)
     if args.scan_dir:
         run_cfg["scan_dirs"] = args.scan_dir
+    if args.examiner:
+        run_cfg["examiner"] = args.examiner
+    if args.device_id:
+        run_cfg["device_id"] = args.device_id
+    if args.ioc_dir:
+        run_cfg["ioc_dir"] = args.ioc_dir
     if args.mode_b:
         return main_mode_b(args.case_dir, run_cfg)
     raw_id = (args.case_id or input("Enter case ID: ")).strip()

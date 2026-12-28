@@ -42,6 +42,12 @@ python -m modules.hashing Case_<ID>
 * Exit code `0` (`[OK]`) means every file matches `manifest.sha256`.
 * Exit code `1` (`[TAMPERED]`) lists any modified or missing files.
 
+You can also verify any individual file manually using built-in Windows PowerShell (no Python needed):
+```powershell
+Get-FileHash -Algorithm SHA256 Case_<ID>\artifacts\...\Security.evtx
+```
+Compare the output hash against the matching line in `Case_<ID>\manifest.sha256`.
+
 ## 5. Known Limitations
 * **Not court-certified:** Provides automated preliminary triage; consult a certified forensic examiner for legal proceedings.
 * **Mode A footprint:** Running on a live OS touches RAM and requires Administrator rights.

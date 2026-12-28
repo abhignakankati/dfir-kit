@@ -7,9 +7,9 @@ Case_<ID>/
   memory/           memory dump(s)
   artifacts/        KAPE output: event logs, registry hives, browser files
   volatile/         processes.txt, connections.txt, services.txt, ...
-  findings/         yara.json, events.json, persistence.json, timeline.json
+  findings/         yara.json, events.json, evtx_channels.json, sigma.json, persistence.json, ioc.json, correlated.json, timeline.json, timeline.csv
   report/           report.html, report.pdf, report.sha256
-  logs/             collection.log, custody.json
+  logs/             collection.log, custody.json, case_meta.json
   manifest.sha256
 ```
 
@@ -29,8 +29,8 @@ All detection modules (`yara_scan.py`, `evtx_parser.py`, `persistence.py`) must 
 }
 ```
 
-- `source`: `"yara"` | `"evtx"` | `"registry"` | `"volatile"`
-- `severity`: `"Low"` | `"Medium"` | `"High"` | `"Critical"`
+- `source`: `"yara"` | `"sigma"` | `"evtx"` | `"registry"` | `"volatile"` | `"ioc"`
+- `severity`: `"Informational"` | `"Low"` | `"Medium"` | `"High"` | `"Critical"`
 - `timestamp`: ISO-8601 UTC string (or `""` if not applicable)
 
 ## 3. Module Contract
